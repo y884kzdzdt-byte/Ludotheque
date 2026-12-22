@@ -2,7 +2,6 @@
   /* Version couple : connexion Firebase + synchro Firestore (document couple/state). */
   /*COMMON*/
   const CFG=/*CONFIG*/{};
-  const hash=s=>{let a=0x811c9dc5,b=0x1000193^s.length;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,16777619)>>>0;b=Math.imul(b+c+i,2654435761)>>>0}return a.toString(36)+b.toString(36)+s.length.toString(36)};
   const css='#lgn{position:fixed;inset:0;z-index:99999;background:#173528;display:none;align-items:center;justify-content:center;padding:20px;font-family:Georgia,serif;color:#f3e6c4}#lgn .c{width:100%;max-width:340px;text-align:center}#lgn h1{font-size:30px;color:#d4aa4f;margin:0 0 6px}#lgn p{margin:0 0 18px;opacity:.85;font-size:15px}#lgn input{width:100%;box-sizing:border-box;margin:6px 0;padding:14px;border-radius:12px;border:1px solid #8a6d2f;background:#2a1a0c;color:#f3e6c4;font-size:16px}#lgn button{width:100%;margin-top:10px;padding:14px;border:0;border-radius:12px;background:#d4aa4f;color:#2a1a0c;font-size:17px;font-weight:700}#lgn .e{color:#ffb4a8;min-height:20px;margin-top:10px;font-size:14px}';
   let box=null;
   const mount=()=>{if(box)return box;const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);box=document.createElement('div');box.id='lgn';
@@ -26,6 +25,7 @@
     const db={doc:p=>{const r=fs.doc(p.replace(/^app\//,'couple/'));return{
       set:async o=>{await dehydrate(o);await r.set(o)},
       onSnapshot:(cb,err)=>r.onSnapshot(async s=>{if(!s.exists){cb({exists:false,data:()=>null});return}const d=await hydrate(JSON.parse(JSON.stringify(s.data())));cb({exists:true,data:()=>d})},err||(()=>{}))}}};
+    db.share=mkShare(fs,true);
     let first=true;
     auth.onAuthStateChanged(u=>{
       if(u){if(box)box.style.display='none';res(db);return}
@@ -33,5 +33,5 @@
         f.onsubmit=async ev=>{ev.preventDefault();m.textContent='Connexion…';try{await auth.signInWithEmailAndPassword(document.getElementById('lge').value.trim(),document.getElementById('lgp').value)}catch(e){m.textContent=MSG[e&&e.code]||'Connexion impossible.'}}};
       if(document.body)show();else document.addEventListener('DOMContentLoaded',show)});
   });return dbP};
-  window.claude={use:async k=>k=='assets'?assets:k=='downloads'?dl:k=='db'?openDb():null};
+  window.claude={use:async k=>k=='assets'?assets:k=='downloads'?dl:k=='db'?openDb():k=='share'?openDb().then(d=>d&&d.share):null};
 })();

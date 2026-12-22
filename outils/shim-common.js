@@ -5,3 +5,25 @@
     im.onerror=()=>{URL.revokeObjectURL(u);toURL(b).then(ok,ko)};im.src=u});
   const assets={upload:async b=>({url:await recompress(b)})};
   const dl={save:async o=>{const t=typeof o.data=='string'?o.data:JSON.stringify(o.data);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'application/json'}));a.download=o.filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}};
+
+  const hash=s=>{let a=0x811c9dc5,b=0x1000193^s.length;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,16777619)>>>0;b=Math.imul(b+c+i,2654435761)>>>0}return a.toString(36)+b.toString(36)+s.length.toString(36)};
+  /* Code ami en direct : documents shares/{code} (liste de jeux) et shares/{code}/covers/{hash}. */
+  const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  const norm=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  const fmt=c=>norm(c).replace(/^(.{5})(.*)$/,'$1-$2');
+  const mkShare=(fs,w)=>{
+    const doc=c=>fs.doc('shares/'+norm(c)),cv=(c,h)=>fs.doc('shares/'+norm(c)+'/covers/'+h);
+    const api={norm,fmt,hash,write:!!w,
+      read:async c=>{const s=await doc(c).get();if(!s.exists)throw new Error('Ce code n’existe pas, ou le partage est arrêté.');return s.data()},
+      watch:(c,cb,err)=>doc(c).onSnapshot(s=>{if(s.exists)cb(s.data());else if(err)err(new Error('gone'))},e=>{if(err)err(e)}),
+      cover:async(c,h)=>{try{const s=await cv(c,h).get();return s.exists?String(s.data().d||''):''}catch(e){return''}}};
+    if(w){
+      api.create=async()=>{for(let i=0;i<8;i++){const a=new Uint8Array(10);crypto.getRandomValues(a);const c=[...a].map(x=>AL[x%AL.length]).join('');
+        const s=await doc(c).get();if(!s.exists){await doc(c).set({n:'',g:[],c:[],t:Date.now()});return c}}throw new Error('Impossible de créer un code, réessaie.')};
+      api.publish=async(c,p,covers)=>{const old=await doc(c).get(),oc=old.exists&&Array.isArray(old.data().c)?old.data().c:[],have=new Set(oc),hs=Object.keys(covers||{});
+        for(const h of hs){if(!have.has(h))await cv(c,h).set({d:covers[h]})}
+        await doc(c).set({n:p.n,g:p.g,c:hs,t:Date.now()});
+        for(const h of oc){if(!hs.includes(h))await cv(c,h).delete().catch(()=>{})}};
+      api.stop=async c=>{const old=await doc(c).get();if(old.exists){for(const h of (old.data().c||[]))await cv(c,h).delete().catch(()=>{});await doc(c).delete()}};
+    }
+    return api};

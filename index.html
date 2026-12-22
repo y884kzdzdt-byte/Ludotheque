@@ -11,7 +11,35 @@
   const assets={upload:async b=>({url:await recompress(b)})};
   const dl={save:async o=>{const t=typeof o.data=='string'?o.data:JSON.stringify(o.data);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'application/json'}));a.download=o.filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}};
 
-  window.claude={use:async k=>k=='assets'?assets:k=='downloads'?dl:null};
+  const hash=s=>{let a=0x811c9dc5,b=0x1000193^s.length;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,16777619)>>>0;b=Math.imul(b+c+i,2654435761)>>>0}return a.toString(36)+b.toString(36)+s.length.toString(36)};
+  /* Code ami en direct : documents shares/{code} (liste de jeux) et shares/{code}/covers/{hash}. */
+  const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  const norm=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  const fmt=c=>norm(c).replace(/^(.{5})(.*)$/,'$1-$2');
+  const mkShare=(fs,w)=>{
+    const doc=c=>fs.doc('shares/'+norm(c)),cv=(c,h)=>fs.doc('shares/'+norm(c)+'/covers/'+h);
+    const api={norm,fmt,hash,write:!!w,
+      read:async c=>{const s=await doc(c).get();if(!s.exists)throw new Error('Ce code n’existe pas, ou le partage est arrêté.');return s.data()},
+      watch:(c,cb,err)=>doc(c).onSnapshot(s=>{if(s.exists)cb(s.data());else if(err)err(new Error('gone'))},e=>{if(err)err(e)}),
+      cover:async(c,h)=>{try{const s=await cv(c,h).get();return s.exists?String(s.data().d||''):''}catch(e){return''}}};
+    if(w){
+      api.create=async()=>{for(let i=0;i<8;i++){const a=new Uint8Array(10);crypto.getRandomValues(a);const c=[...a].map(x=>AL[x%AL.length]).join('');
+        const s=await doc(c).get();if(!s.exists){await doc(c).set({n:'',g:[],c:[],t:Date.now()});return c}}throw new Error('Impossible de créer un code, réessaie.')};
+      api.publish=async(c,p,covers)=>{const old=await doc(c).get(),oc=old.exists&&Array.isArray(old.data().c)?old.data().c:[],have=new Set(oc),hs=Object.keys(covers||{});
+        for(const h of hs){if(!have.has(h))await cv(c,h).set({d:covers[h]})}
+        await doc(c).set({n:p.n,g:p.g,c:hs,t:Date.now()});
+        for(const h of oc){if(!hs.includes(h))await cv(c,h).delete().catch(()=>{})}};
+      api.stop=async c=>{const old=await doc(c).get();if(old.exists){for(const h of (old.data().c||[]))await cv(c,h).delete().catch(()=>{});await doc(c).delete()}};
+    }
+    return api};
+
+  const CFG={"apiKey": "AIzaSyByqMUBpPanDSNxTnw8kRkSpZ0phm-m_QY", "authDomain": "ludotheque-a8a2a.firebaseapp.com", "projectId": "ludotheque-a8a2a", "storageBucket": "ludotheque-a8a2a.firebasestorage.app", "messagingSenderId": "308064189772", "appId": "1:308064189772:web:60c722b53a188cb93723e9"};
+  let shP=null;
+  const loadFb=()=>new Promise((ok,ko)=>{if(window.firebase&&firebase.firestore)return ok();
+    const add=(x,cb)=>{const s=document.createElement('script');s.src='https://www.gstatic.com/firebasejs/10.12.2/firebase-'+x+'-compat.js';s.onload=cb;s.onerror=()=>ko(new Error('Pas de connexion internet.'));document.head.appendChild(s)};
+    add('app',()=>add('firestore',ok))});
+  const openShare=()=>shP||(shP=loadFb().then(()=>{const app=firebase.apps&&firebase.apps.length?firebase.app():firebase.initializeApp(CFG);return mkShare(firebase.firestore(),false)}).catch(e=>{shP=null;throw e}));
+  window.claude={use:async k=>k=='assets'?assets:k=='downloads'?dl:k=='share'?openShare():null};
 })();
 </script>
 <style>
@@ -400,7 +428,7 @@ async function init(){
       claude.use('assets').then(a=>{AS=a}).catch(()=>{});
       db=await claude.use('db'); if(!db)return;
       ref=db.doc('app/state');
-      ref.onSnapshot(s=>{ if(s.exists){if(SAVING>0||Date.now()-LASTSAVE<4000)return;const d=JSON.parse(JSON.stringify(s.data())),oldG=new Map((S.games||[]).map(x=>[x.id,x]));S={games:d.games||[],players:d.players||[],bg:d.bg||{},rec:d.rec||{},fams:d.fams,soiree:d.soiree,wood:d.wood,homeName:d.homeName,sr:d.sr,spins:d.spins,retro:d.retro,decor:d.decor,room:d.room,ru:d.ru,ruA:d.ruA,dev:d.dev,rc:d.rc,born:d.born,calm:d.calm,mute:d.mute,thOff:d.thOff,defSort:d.defSort,cat:d.cat,ball:d.ball,hedge:d.hedge,snm:d.snm,tre:d.tre,bal:d.bal,gl:d.gl,bsort:d.bsort,dust:d.dust,eggs:d.eggs,hunt:d.hunt,jackpot:d.jackpot,crit:d.crit,lib:d.lib,sqd:d.sqd,die:d.die,bd:d.bd,pi:d.pi,free:d.free,konami:d.konami,noct:d.noct,cup:d.cup,sante:d.sante,art:d.art,crit20:d.crit20,fail1:d.fail1,plk:d.plk,plkS:d.plkS,xmig:d.xmig,qs:d.qs,sher:d.sher,xname:d.xname};S.games=S.games.map(n=>{const o=oldG.get(n.id);if(!o)return n;Object.keys(o).forEach(k=>{if(!(k in n))delete o[k]});Object.assign(o,n);return o});if(seedFams())save();render()}
+      ref.onSnapshot(s=>{ if(s.exists){if(SAVING>0||Date.now()-LASTSAVE<4000)return;const d=JSON.parse(JSON.stringify(s.data())),oldG=new Map((S.games||[]).map(x=>[x.id,x]));S={games:d.games||[],players:d.players||[],bg:d.bg||{},rec:d.rec||{},fams:d.fams,soiree:d.soiree,wood:d.wood,homeName:d.homeName,sr:d.sr,spins:d.spins,retro:d.retro,decor:d.decor,room:d.room,ru:d.ru,ruA:d.ruA,dev:d.dev,rc:d.rc,born:d.born,calm:d.calm,mute:d.mute,thOff:d.thOff,defSort:d.defSort,cat:d.cat,ball:d.ball,hedge:d.hedge,snm:d.snm,tre:d.tre,bal:d.bal,gl:d.gl,bsort:d.bsort,dust:d.dust,eggs:d.eggs,hunt:d.hunt,jackpot:d.jackpot,crit:d.crit,lib:d.lib,sqd:d.sqd,die:d.die,bd:d.bd,pi:d.pi,free:d.free,konami:d.konami,noct:d.noct,cup:d.cup,sante:d.sante,art:d.art,crit20:d.crit20,fail1:d.fail1,plk:d.plk,plkS:d.plkS,xmig:d.xmig,qs:d.qs,sher:d.sher,xname:d.xname,share:d.share};S.games=S.games.map(n=>{const o=oldG.get(n.id);if(!o)return n;Object.keys(o).forEach(k=>{if(!(k in n))delete o[k]});Object.assign(o,n);return o});if(seedFams())save();render()}
         else if(S.games.length||S.players.length){ref.set(JSON.parse(JSON.stringify(S)))} },()=>{});
     })(),new Promise(r=>setTimeout(r,10000))]);
   }catch(e){}
@@ -2814,4 +2842,93 @@ function pull(upd){
 
 ['fiche','seriesSheet','form','partie','famSheet','soireeSheet','joueurs','amis','famEdit','famNew','woodSheet','tagSheet','tagPick'].forEach(n=>{const f=window[n];if(typeof f!='function')return;window[n]=function(...a){if(!NAV.replay){const k=n+'|'+(typeof a[0]=='object'?'':a[0]),on=$('ov').classList.contains('on'),e={key:k,fn:()=>window[n](...a)};if(!on)NAV.st=[e];else{const t=NAV.st[NAV.st.length-1];if(t&&t.key==k)NAV.st[NAV.st.length-1]=e;else NAV.st.push(e)}}NAV.tr++;try{return f.apply(this,a)}finally{NAV.tr--}}});
 init();
+</script><script>/* Code ami en direct : ajouté à l'appli au moment de la fabrication (versions GitHub). */
+(function(){
+  const SH=()=>claude.use('share').catch(()=>null);
+  let CAN=false;
+  SH().then(s=>{CAN=!!(s&&s.write)});
+  const norm=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  const fmt=c=>norm(c).replace(/^(.{5})(.*)$/,'$1-$2');
+  const isLive=t=>/^[A-HJKMNP-Z2-9]{10}$/.test(norm(t));
+  const ms=t=>{const e=document.getElementById('xms');if(e)e.textContent=t};
+  const ownRows=()=>S.games.filter(x=>x.st=='own').map(x=>[x.name,x.min,x.max,x.dur,x.tags||[],x.series||'',+x.age||0,(typeof x.img=='string'&&x.img.startsWith('data:'))?'':'']);
+  /* ---------- publication (version à deux) ---------- */
+  let SIG='',PT=0,PUB=0;
+  async function doPub(force){
+    if(!CAN||!S.share||!S.share.code||PUB)return;
+    const sh=await SH();if(!sh||!sh.write)return;
+    const n=xName();if(!n)return;
+    const covers={},rows=S.games.filter(x=>x.st=='own').map(x=>{let h='';if(typeof x.img=='string'&&x.img.startsWith('data:')){h=sh.hash(x.img);covers[h]=x.img}return[x.name,x.min,x.max,x.dur,x.tags||[],x.series||'',+x.age||0,h]});
+    const sig=JSON.stringify([n,rows]);if(!force&&sig==SIG)return;
+    PUB=1;try{await sh.publish(S.share.code,{n,g:rows},covers);SIG=sig}catch(e){console.error(e)}finally{PUB=0}
+  }
+  const pubSoon=()=>{if(!CAN||!S.share||!S.share.code)return;clearTimeout(PT);PT=setTimeout(()=>doPub(false),2500)};
+  const _save=save;
+  save=async function(){const r=await _save.apply(this,arguments);pubSoon();return r};
+  /* ---------- réception ---------- */
+  const W=new Map(),Q=[];let QB=0;
+  const same=(a,b)=>String(a||'').trim().toLowerCase()==String(b||'').trim().toLowerCase();
+  async function drain(code){
+    if(QB)return;QB=1;
+    try{const sh=await SH();let n=0;
+      while(Q.length){const {gid,h,c}=Q.shift();const g=S.games.find(x=>x.id==gid);if(!g||g.imgH==h)continue;
+        const d=await sh.cover(c,h);if(/^data:image\/(jpeg|png|webp);base64,/.test(d)&&d.length<250000){g.img=d;g.imgH=h;n++;if(n%6==0){save();render()}}}
+      if(n){save();render()}
+    }catch(e){console.error(e)}finally{QB=0}
+  }
+  function postRows(f,rows,code){
+    rows.forEach(r=>{if(!Array.isArray(r)||!r[0])return;const g=S.games.find(x=>x.st=='friend'&&same(x.at,f.name)&&same(x.name,r[0]));if(!g)return;
+      const a=Math.max(0,Math.min(18,+r[6]||0));if(a)g.age=a;
+      const h=String(r[7]||'').slice(0,40);if(h&&/^[a-z0-9]+$/.test(h)&&g.imgH!=h)Q.push({gid:g.id,h,c:code})});
+    drain(code);
+  }
+  function applyLive(code,d){
+    const f=(S.fams||[]).find(x=>x.code==code);if(!f||!d||!Array.isArray(d.g))return;
+    const nn=String(d.n||'').trim().slice(0,60);
+    if(nn&&!same(nn,f.name)&&!same(nn,xName())){S.games.forEach(g=>{if(g.st=='friend'&&same(g.at,f.name))g.at=nn});f.name=nn}
+    try{xImport({n:f.name,g:d.g})}catch(e){return}
+    f.code=code;postRows(f,d.g,code);save();render();
+  }
+  async function watch(code){
+    if(W.has(code))return;W.set(code,0);
+    try{const sh=await SH();if(!sh){W.delete(code);return}
+      W.set(code,sh.watch(code,d=>applyLive(code,d),e=>{console.error(e)}))}catch(e){W.delete(code)}
+  }
+  const liveStart=()=>{try{(S.fams||[]).forEach(f=>{if(f.code)watch(f.code)})}catch(e){}};
+  setTimeout(liveStart,2500);setInterval(liveStart,20000);
+  async function liveAdd(raw){
+    const code=norm(raw),sh=await SH();if(!sh)throw new Error('Le code en direct n’est pas disponible ici.');
+    if(S.share&&S.share.code==code)throw new Error('C’est votre propre code 🙂');
+    const d=await sh.read(code);if(!d||!d.n||!Array.isArray(d.g))throw new Error('Code incomplet.');
+    const r=xImport({n:d.n,g:d.g});r.f.code=code;postRows(r.f,d.g,code);save();watch(code);
+    tab='friend';FI=Math.max(0,fGroups().findIndex(x=>x.fam&&x.fam.id==r.f.id));render();
+    return '✓ Armoire « Chez les '+r.f.name+' » : '+d.g.length+' jeux. Elle se mettra à jour toute seule.';
+  }
+  /* ---------- écran « Échange avec les amis » ---------- */
+  const _xH=xHTML;
+  xHTML=function(){
+    let h=_xH();
+    const sc=S.share&&S.share.code;
+    const live=CAN?`<div class="box" style="margin:12px 0 4px"><h3 style="margin-top:0">🔗 Code ami en direct</h3><div class="m">Un code court à donner à tes amis : leur appli reçoit tes jeux (titre, joueurs, durée, âge, couverture) et se met à jour toute seule. Ni notes, ni parties, ni anniversaires.</div>`+
+      (sc?`<div id="xlcode" style="font:700 26px Georgia,serif;letter-spacing:3px;text-align:center;margin:10px 0;color:var(--gold,#d4aa4f)">${esc(fmt(sc))}</div><div class="row"><button class="btn s" id="xlcp">Copier</button><button class="btn s" id="xlsh">Envoyer…</button></div><button class="btn s" id="xlst" style="width:100%;margin-top:6px">Arrêter le partage</button>`
+        :`<button class="btn" id="xlc" style="width:100%;margin-top:8px">🔗 Créer mon code ami</button>`)+`</div>`:'';
+    h=h.replace('<button class="btn" id="xmk"',live+'<button class="btn" id="xmk"');
+    h=h.replace('placeholder="Colle ici le code reçu"','placeholder="Code ami (ex. AB3KP-7XQ2M) ou long code reçu"');
+    return h;
+  };
+  const _xB=xBind;
+  xBind=function(){
+    _xB();
+    const rr=()=>{WO.x=1;woodSheet()};
+    const c=document.getElementById('xlc');if(c)c.onclick=async()=>{c.disabled=true;try{const sh=await SH();if(!xName()){ms('⚠️ Indique d’abord votre nom de famille.');c.disabled=false;return}
+      const code=await sh.create();S.share={code,on:1};await save();await doPub(true);rr()}catch(e){ms('⚠️ '+(e.message||'Échec.'));c.disabled=false}};
+    const cp=document.getElementById('xlcp');if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText(fmt(S.share.code));ms('✓ Code copié.')}catch(e){ms('Note le code affiché.')}};
+    const shb=document.getElementById('xlsh');if(shb)shb.onclick=async()=>{const t='Voici notre ludothèque ! Dans l’app Ludothèque (https://y884kzdzdt-byte.github.io/Ludotheque/) : Réglages de l’armoire → Données → Échange avec les amis → colle ce code ami : '+fmt(S.share.code);
+      try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);ms('✓ Message copié, colle-le dans un SMS ou WhatsApp.')}}catch(e){}};
+    const st=document.getElementById('xlst');if(st)st.onclick=async()=>{if(st.dataset.ok!='1'){st.dataset.ok='1';st.textContent='Sûr ? Appuie à nouveau pour arrêter';return}
+      try{const sh=await SH();await sh.stop(S.share.code);delete S.share;SIG='';await save();rr()}catch(e){ms('⚠️ '+(e.message||'Échec.'))}};
+    const im=document.getElementById('xim');if(im){const orig=im.onclick;im.onclick=async()=>{const v=document.getElementById('xin').value;
+      if(isLive(v)){try{ms('Recherche…');const t=await liveAdd(v);ms(t);document.getElementById('xin').value=''}catch(e){ms('⚠️ '+(e.message||'Code illisible.'))}}else orig()}}
+  };
+})();
 </script></body></html>

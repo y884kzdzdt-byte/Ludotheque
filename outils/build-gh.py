@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Fabrique les versions GitHub à partir de l'appli source.
-Usage : python3 build-gh.py famille|couple source.html sortie.html [config.json]"""
+Usage : python3 build-gh.py famille|couple source.html sortie.html config.json"""
 import re,sys,json
 mode,src,dst=sys.argv[1:4]
 s=open(src,encoding='utf-8').read()
@@ -25,9 +25,9 @@ s=s.replace('<title>Notre ludothèque','<title>Ludothèque',1)
 common=open('/home/claude/shim-common.js',encoding='utf-8').read()
 shim=open('/home/claude/shim-%s.js'%mode,encoding='utf-8').read().replace('/*COMMON*/',common)
 head=''
+cfg=json.load(open(sys.argv[4]))
+shim=shim.replace('/*CONFIG*/{}',json.dumps(cfg,ensure_ascii=False))
 if mode=='couple':
-    cfg=json.load(open(sys.argv[4]))
-    shim=shim.replace('/*CONFIG*/{}',json.dumps(cfg,ensure_ascii=False))
     # clés de stockage distinctes (même domaine que la version famille)
     for k in ("'ludo_cmp'","'ludo'","'bdshown'"):
         assert k in s
@@ -37,6 +37,11 @@ if mode=='couple':
     s=s.replace('<title>Ludothèque','<title>Notre ludothèque',1)
     V='10.12.2'
     head=''.join('<script src="https://www.gstatic.com/firebasejs/%s/firebase-%s-compat.js"></script>'%(V,x) for x in ('app','auth','firestore'))
+assert s.count('xname:d.xname}')==1
+s=s.replace('xname:d.xname}','xname:d.xname,share:d.share}')
+share=open('/home/claude/app-share.js',encoding='utf-8').read()
+assert s.rstrip().endswith('</html>') and s.count('</body>')==1
+s=s.replace('</body>','<script>'+share+'</script></body>')
 i=s.index('<meta name="viewport"'); j=s.index('>',i)+1
 s=s[:j]+'\n'+head+'<script>'+shim+'</script>'+s[j:]
 open(dst,'w',encoding='utf-8').write(s)
