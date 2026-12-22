@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Fabrique les versions GitHub à partir de l'appli source.
-Usage : python3 build-gh.py famille|couple source.html sortie.html config.json"""
+Usage : python3 build-gh.py famille|couple|source source.html sortie.html config.json"""
 import re,sys,json
 mode,src,dst=sys.argv[1:4]
 s=open(src,encoding='utf-8').read()
@@ -22,6 +22,8 @@ assert s.count('const XN_DEF="NomA’s";')==1
 s=s.replace('const XN_DEF="NomA’s";','const XN_DEF="Ma famille";')
 sub(r'<meta name="claude:search"[^>]*>',"")
 s=s.replace('<title>Notre ludothèque','<title>Ludothèque',1)
+if mode=='source':
+    open(dst,'w',encoding='utf-8').write(s);print('ok source',len(s));sys.exit()
 common=open('/home/claude/shim-common.js',encoding='utf-8').read()
 shim=open('/home/claude/shim-%s.js'%mode,encoding='utf-8').read().replace('/*COMMON*/',common)
 head=''
