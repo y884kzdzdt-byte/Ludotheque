@@ -687,6 +687,8 @@ const BADGES=[
  ['fetes','🎄','Jeux de fêtes','Une partie un 25 décembre ou un 1er janvier',m=>[m.fetes,1]],
  ['seasons','🍂','Quatre saisons','Au moins une partie dans chaque saison',m=>[m.seasons,4]],
  ['revanche','🔄','Revanche','Rejouer au même jeu le même jour',m=>[m.rev,1]],
+ ['girlp','💅','Girl Power !','Une partie entre filles (au moins 3 joueuses)',m=>[m.girls,1]],
+ ['boysn','🍻','Entre couil*es','Une partie entre garçons (au moins 3 joueurs)',m=>[m.boys,1]],
  ['all','👨‍👩‍👧','Tous autour de la table','Une partie avec tous les joueurs enregistrés',m=>[m.allP,Math.max(2,homeP().length)]],
  ['luck','🍀','Chance du débutant','Gagner la première partie de 5 jeux différents',m=>[m.luck,5]],
  ['globe','🌍','Globe-trotteurs','Jouer chez 3 amis différents',m=>[m.globe,3]],
@@ -793,6 +795,7 @@ function metrics(){
   m.fetes=P.some(p=>/-(12-25|01-01)$/.test(p.d||''))?1:0;
   m.seasons=new Set(P.filter(p=>p.d).map(p=>{const mo=+p.d.slice(5,7);return mo==12||mo<3?0:mo<6?1:mo<9?2:3})).size;
   const gd={};P.forEach(p=>{const k=p.g.id+p.d;gd[k]=(gd[k]||0)+1});m.rev=Object.values(gd).some(n=>n>1)?1:0;
+  const sxOf=n=>((S.pi||{})[n]||{}).sx;m.girls=0;m.boys=0;P.forEach(p=>{const L=p.p||[];if(L.length>=3){if(L.every(n=>sxOf(n)=='f'))m.girls++;if(L.every(n=>sxOf(n)=='m'))m.boys++}});
   m.allP=homeP().length>1?Math.max(0,...P.map(p=>homeP().filter(n=>(p.p||[]).includes(n)).length)):0;
   m.luck=S.games.filter(g=>{const f=g.plays.filter(p=>p.d).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0)[0];return f&&f.w}).length;
   m.globe=new Set(S.games.filter(g=>g.st=='friend'&&g.plays.length&&g.at).map(g=>g.at.trim().toLowerCase())).size;
@@ -2752,7 +2755,8 @@ const pBind=(after,remove)=>{const sh=$('sh'),pset=(n,k,v)=>{S.pi=S.pi||{};const
   sh.querySelectorAll('[data-bd]').forEach(i=>i.onchange=()=>{S.bd=S.bd||{};if(i.value)S.bd[i.dataset.bd]=i.value;else delete S.bd[i.dataset.bd];const c=i.closest('.box')&&i.closest('.box').querySelector('[data-cat]');if(c)c.textContent=pCat(i.dataset.bd);save();render()});
   sh.querySelectorAll('[data-mvb]').forEach(b=>b.onclick=()=>{const g=b.closest('.box').querySelector('.mvp');g.style.display=g.style.display=='block'?'none':'block'});
   sh.querySelectorAll('[data-mvs]').forEach(b=>b.onchange=()=>{if(!b.value)return;moveP(b.dataset.mvs,b.value);save();render();after()});
-  sh.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{remove(b.dataset.i);save();render();after()})};
+  sh.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(b.dataset.c!='1'){b.dataset.c='1';const t=b.textContent,bg=b.style.background,co=b.style.color;b.textContent='Supprimer ?';b.style.background='#b91c1c';b.style.color='#fff';setTimeout(()=>{if(b.isConnected&&b.dataset.c=='1'){b.dataset.c='';b.textContent=t;b.style.background=bg;b.style.color=co}},4000);return}
+    remove(b.dataset.i);save();render();after()})};
 const bdRow=n=>`<div class="bw"><span style="width:90px">${esc(n)}</span><input type="date" data-bd="${esc(n)}" value="${esc((S.bd||{})[n]||'')}"></div>`;
 function bdToday(){const t=new Date(),y=t.getFullYear(),md=String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'),leap=y%4==0&&(y%100!=0||y%400==0),out=[];Object.entries(S.bd||{}).forEach(([n,d])=>{if(!S.players.includes(n)||!d)return;const m=d.slice(5);if(m==md||(m=='02-29'&&!leap&&md=='02-28')){const a=y-+d.slice(0,4);out.push({n,a})}});return out}
 
