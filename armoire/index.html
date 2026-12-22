@@ -21,7 +21,10 @@
   const MSG={'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'E-mail ou mot de passe incorrect.','auth/user-not-found':'E-mail ou mot de passe incorrect.','auth/invalid-email':'Adresse e-mail invalide.','auth/too-many-requests':'Trop d’essais, réessayez dans quelques minutes.','auth/network-request-failed':'Pas de connexion internet.'};
   let dbP=null;
   const openDb=()=>{if(dbP)return dbP;dbP=new Promise(res=>{
-    if(!window.firebase||!CFG.apiKey){res(null);return}
+    if(!window.firebase||!CFG.apiKey){
+      const show=()=>{const b=mount();b.style.display='flex';b.querySelector('.c').innerHTML='<h1>🎲 Notre ludothèque</h1><p>La connexion n’a pas pu se charger (réseau ou bloqueur de contenu ?).</p><button id="lgr">Recharger la page</button><button id="lgo" style="background:#2a1a0c;color:#f3e6c4;border:1px solid #8a6d2f">Continuer hors connexion</button>';
+        document.getElementById('lgr').onclick=()=>location.reload();document.getElementById('lgo').onclick=()=>{b.style.display='none';res(null)}};
+      if(document.body)show();else document.addEventListener('DOMContentLoaded',show);return}
     let app,auth,fs;try{app=firebase.apps&&firebase.apps.length?firebase.app():firebase.initializeApp(CFG);auth=firebase.auth();fs=firebase.firestore();fs.settings({ignoreUndefinedProperties:true})}catch(e){console.error(e);res(null);return}
     window.ludoLogout=()=>auth.signOut().then(()=>location.reload());
     const known=new Set(),mem={};
