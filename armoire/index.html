@@ -114,6 +114,8 @@ label{font-size:13px;color:var(--mu);display:block;margin-top:8px}
 .ck input{width:auto;margin-right:5px;padding:0}.ck label.pk{display:flex;align-items:center;gap:10px;cursor:pointer;padding:6px 18px 6px 6px;font-size:16px}.ck label.pk input{display:none}.ck label.pk .pav{margin:0}.ck label.pk.on{background:#d1ac55;border-color:#e6c978;color:#2a1a0c;font-weight:600}.dl{position:relative;width:100%;max-width:340px;margin:6px auto 0;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}.dl img{display:block;width:100%;pointer-events:none;-webkit-user-drag:none}.dl svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.dl:focus-visible{outline:2px solid #e6c978;outline-offset:4px;border-radius:12px}#nd{transform-origin:284px 284px}.chip.on{background:#d1ac55;color:#2a1a0c;border-color:#e6c978}
 .hist{font-size:14px;display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--bd)}
 .hist button{border:0;background:none;color:var(--mu);cursor:pointer}
+.dsep{display:flex;align-items:center;gap:8px;margin:12px 0 2px;color:#d1ac55;font-size:12px;letter-spacing:.08em;text-transform:uppercase}.dsep:before,.dsep:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#d1ac55)}.dsep:after{background:linear-gradient(90deg,#d1ac55,transparent)}.dsep span:before{content:"◆ "}.dsep span:after{content:" ◆"}.dsep span:empty:before{content:"◆"}.dsep span:empty:after{content:""}
+button.chip.dsh{background:none;border:1px dashed var(--ac)!important;color:var(--ac)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chip{background:var(--ac2);color:var(--ac);border-radius:99px;padding:5px 12px;font-size:14px}
 .chip button{border:0;background:none;color:inherit;margin-left:4px;cursor:pointer}
 .tab{font-size:13px;padding:10px 2px}.th{width:100%;height:110px;object-fit:cover;border-radius:9px;margin-bottom:8px;display:block}.hero{width:100%;max-height:320px;object-fit:contain;background:#0b0705;border-radius:12px;margin:6px 0 10px;display:block}
@@ -2580,10 +2582,10 @@ function partie(id,pre,eid){
   open(`<h2>${ed?'Modifier la partie':'Nouvelle partie'}</h2><div class="m">${esc(g.name)}</div>
   <div class="row" style="gap:10px;align-items:flex-end"><div style="flex:1.3;min-width:0"><label>Date</label><input type="date" id="pd" value="${ed?ed.d:today}"></div><div style="flex:1;min-width:0"><label>Durée (min)</label><input id="pm" type="number" min="1" placeholder="facultatif" value="${ed&&ed.m?ed.m:''}"></div></div>
   <label>Qui a joué ?</label><div class="ck" id="pp">${PL().map(n=>`<label class="pk${def.includes(n)?' on':''}"><input type="checkbox" value="${esc(n)}" ${def.includes(n)?'checked':''}>${pAv(n,36,20)}${esc(n)}</label>`).join('')}</div>
-  ${FAMS().length?`<div class="chips">${FAMS().map(f=>`<button class="chip" data-f="${f.id}">＋ ${esc(f.name)}</button>`).join('')}</div>`:''}
-  <div class="row"><input id="pn" placeholder="Nouveau joueur"><button class="btn s" id="pa" style="flex:none">Ajouter</button></div>
+  ${FAMS().length?`<div class="dsep"><span>Familles</span></div><div class="chips">${FAMS().map(f=>`<button class="chip" data-f="${f.id}">＋ ${esc(f.name)}</button>`).join('')}</div>`:''}
+  <div class="dsep"><span></span></div><div class="chips"><button class="chip dsh" id="pnb">＋ Nouveau joueur</button><button class="chip dsh" id="who">🎯 Qui commence ?</button></div>
+  <div class="row" id="pnr" style="display:none"><input id="pn" placeholder="Prénom du nouveau joueur"><button class="btn s" id="pa" style="flex:none">Ajouter</button></div><div class="m" id="whor" style="text-align:center;font-size:16px"></div>
   ${g.hc?`<datalist id="chdl">${charsOf(g).map(c=>`<option value="${esc(c)}">`).join('')}</datalist><label>Personnages joués</label><div id="pcs"></div>`:''}
-  <button class="btn s" id="who" style="width:100%;margin:6px 0">🎯 Qui commence ?</button><div class="m" id="whor" style="text-align:center;font-size:16px"></div>
   <label>Gagnant</label>
   <div class="dl" id="dl" tabindex="0" role="slider" aria-label="Mode de victoire : solo, coopératif ou équipe" aria-valuemin="-1" aria-valuemax="1"><img src="${DIAL}" alt=""><svg viewBox="0 0 560 416" aria-hidden="true"><defs><mask id="nm"><rect width="560" height="416" fill="#fff"/><circle cx="284" cy="284" r="33" fill="#000"/></mask></defs><g mask="url(#nm)"><g id="nd"><polygon points="284,86 261,140 276,134 270,270 298,270 292,134 307,140" fill="#3d352c" stroke="#1d1813" stroke-width="2" stroke-linejoin="round"/><polygon points="284,98 273,138 279,134 280,268 285,268 285,120" fill="#8c7f6b" opacity=".75"/></g></g></svg></div>
   <div class="m" id="wcap" aria-live="polite" style="text-align:center;margin:6px 0 10px;font-size:15px;color:#e6c978"></div><div class="ck" id="wp"></div>
@@ -2610,6 +2612,7 @@ function partie(id,pre,eid){
   $('pp').onchange=sync;if(g.hc)$('pcs').oninput=e=>{const t=e.target.dataset.cp;if(t!==undefined)cv[t]=e.target.value};
   $('who').onclick=()=>{const c=checked();if(!c.length)return;const r=$('whor'),b=$('who');b.disabled=true;let k=0;const t=setInterval(()=>{r.textContent='🎲 '+c[k++%c.length]},90);setTimeout(()=>{clearInterval(t);r.innerHTML='👉 <b>'+esc(c[Math.floor(Math.random()*c.length)])+'</b> commence !';b.disabled=false},2200)};
   document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{const f=FAMS().find(x=>x.id==b.dataset.f),full=famFull(f,checked());document.querySelectorAll('#pp input').forEach(i=>{if(f.m.includes(i.value))i.checked=!full});sync()});
+  $('pnb').onclick=()=>{const r=$('pnr');r.style.display=r.style.display=='none'?'flex':'none';if(r.style.display=='flex')$('pn').focus()};
   $('pa').onclick=()=>{const n=$('pn').value.trim();if(n&&!S.players.includes(n)){S.players.push(n);save();partie(id,null,eid)}};
   $('cx').onclick=()=>fiche(id);
   $('ok').onclick=()=>{
