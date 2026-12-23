@@ -13,16 +13,17 @@
   const fmt=c=>norm(c).replace(/^(.{5})(.*)$/,'$1-$2');
   const mkShare=(fs,w,uid)=>{
     const doc=c=>fs.doc('shares/'+norm(c)),cv=(c,h)=>fs.doc('shares/'+norm(c)+'/covers/'+h);
+    const unpack=d=>{if(d&&typeof d.gj=='string'){try{d.g=JSON.parse(d.gj)}catch(e){d.g=[]}}return d};
     const api={norm,fmt,hash,write:!!w,
-      read:async c=>{const s=await doc(c).get();if(!s.exists)throw new Error('Ce code n’existe pas, ou le partage est arrêté.');return s.data()},
-      watch:(c,cb,err)=>doc(c).onSnapshot(s=>{if(s.exists)cb(s.data());else if(err)err(new Error('gone'))},e=>{if(err)err(e)}),
+      read:async c=>{const s=await doc(c).get();if(!s.exists)throw new Error('Ce code n’existe pas, ou le partage est arrêté.');return unpack(s.data())},
+      watch:(c,cb,err)=>doc(c).onSnapshot(s=>{if(s.exists)cb(unpack(s.data()));else if(err)err(new Error('gone'))},e=>{if(err)err(e)}),
       cover:async(c,h)=>{try{const s=await cv(c,h).get();return s.exists?String(s.data().d||''):''}catch(e){return''}}};
     if(w){
       api.create=async()=>{for(let i=0;i<8;i++){const a=new Uint8Array(10);crypto.getRandomValues(a);const c=[...a].map(x=>AL[x%AL.length]).join('');
-        const s=await doc(c).get();if(!s.exists){await doc(c).set(uid?{n:'',g:[],c:[],t:Date.now(),owner:uid}:{n:'',g:[],c:[],t:Date.now()});return c}}throw new Error('Impossible de créer un code, réessaie.')};
+        const s=await doc(c).get();if(!s.exists){await doc(c).set(uid?{n:'',gj:'[]',c:[],t:Date.now(),owner:uid}:{n:'',gj:'[]',c:[],t:Date.now()});return c}}throw new Error('Impossible de créer un code, réessaie.')};
       api.publish=async(c,p,covers)=>{const old=await doc(c).get(),oc=old.exists&&Array.isArray(old.data().c)?old.data().c:[],have=new Set(oc),hs=Object.keys(covers||{});
         for(const h of hs){if(!have.has(h))await cv(c,h).set({d:covers[h]})}
-        const o={n:p.n,g:p.g,c:hs,t:Date.now()};if(p.s)o.s=p.s;if(uid)o.owner=uid;await doc(c).set(o);
+        const o={n:p.n,gj:JSON.stringify(p.g),c:hs,t:Date.now()};if(p.s)o.s=p.s;if(uid)o.owner=uid;await doc(c).set(o);
         for(const h of oc){if(!hs.includes(h))await cv(c,h).delete().catch(()=>{})}};
       api.getInvite=async()=>{const s=await fs.doc('config/invite').get();return s.exists?String(s.data().code||''):''};
       api.setInvite=async v=>{await fs.doc('config/invite').set({code:v})};

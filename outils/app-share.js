@@ -9,7 +9,7 @@
   const ms=t=>{const e=document.getElementById('xms');if(e)e.textContent=t};
   const ownRows=()=>S.games.filter(x=>x.st=='own').map(x=>[x.name,x.min,x.max,x.dur,x.tags||[],x.series||'',+x.age||0,(typeof x.img=='string'&&x.img.startsWith('data:'))?'':'']);
   /* ---------- publication (version à deux) ---------- */
-  let SIG='',PT=0,PUB=0;
+  let SIG='',PT=0,PUB=0,PUBERR='';
   async function doPub(force){
     if(!CAN||!S.share||!S.share.code||PUB)return;
     const sh=await SH();if(!sh||!sh.write)return;
@@ -17,7 +17,7 @@
     const covers={},rows=S.games.filter(x=>x.st=='own').map(x=>{let h='';if(typeof x.img=='string'&&x.img.startsWith('data:')){h=sh.hash(x.img);covers[h]=x.img}return[x.name,x.min,x.max,x.dur,x.tags||[],x.series||'',+x.age||0,h]});
     const stats=S.share.stats===false?null:{b:bdCount(),p:plkName(),w:(PW[wIdx()]||[])[3]||''};
     const sig=JSON.stringify([n,rows,stats]);if(!force&&sig==SIG)return;
-    PUB=1;try{await sh.publish(S.share.code,{n,g:rows,s:stats},covers);SIG=sig}catch(e){console.error(e)}finally{PUB=0}
+    PUB=1;try{await sh.publish(S.share.code,{n,g:rows,s:stats},covers);SIG=sig;PUBERR=''}catch(e){console.error(e);PUBERR=String((e&&(e.code||e.message))||e).slice(0,140)}finally{PUB=0}
   }
   const pubSoon=()=>{if(!CAN||!S.share||!S.share.code)return;clearTimeout(PT);PT=setTimeout(()=>doPub(false),2500)};
   const _save=save;
@@ -51,6 +51,7 @@
       W.set(code,sh.watch(code,d=>applyLive(code,d),e=>{console.error(e)}))}catch(e){W.delete(code)}
   }
   const liveStart=()=>{try{(S.fams||[]).forEach(f=>{if(f.code)watch(f.code)})}catch(e){}};
+  setTimeout(()=>{if(CAN)doPub(true)},8000);
   setTimeout(liveStart,2500);setInterval(liveStart,20000);
   /* Choix de la famille de destination : rattacher à une famille existante ou en créer une nouvelle. */
   function askFam(d,nGames){
@@ -99,7 +100,7 @@
     let h=_xH();
     const sc=S.share&&S.share.code;
     const live=CAN?`<div class="box" style="margin:12px 0 4px"><h3 style="margin-top:0">🔗 Code ami en direct</h3><div class="m">Un code court à donner à tes amis : leur appli reçoit tes jeux (titre, joueurs, durée, âge, couverture) et se met à jour toute seule. Ni notes, ni parties, ni anniversaires.</div>`+
-      (sc?`<div id="xlcode" style="font:700 26px Georgia,serif;letter-spacing:3px;text-align:center;margin:10px 0;color:var(--gold,#d4aa4f)">${esc(fmt(sc))}</div><div style="display:flex;gap:10px;align-items:center;margin:4px 0 10px;font-size:14px;cursor:pointer" id="xlstw"><input type="checkbox" id="xlstc" ${S.share.stats===false?'':'checked'} style="width:20px;height:20px;flex:none;margin:0"><span style="flex:1;text-align:left">Partager mon niveau de badges et ma plaque</span></div><div class="row"><button class="btn s" id="xlcp">Copier</button><button class="btn s" id="xlsh">Envoyer…</button></div><button class="btn s" id="xlst" style="width:100%;margin-top:6px">Arrêter le partage</button>`
+      (sc?`<div id="xlcode" style="font:700 26px Georgia,serif;letter-spacing:3px;text-align:center;margin:10px 0;color:var(--gold,#d4aa4f)">${esc(fmt(sc))}</div><div style="display:flex;gap:10px;align-items:center;margin:4px 0 10px;font-size:14px;cursor:pointer" id="xlstw"><input type="checkbox" id="xlstc" ${S.share.stats===false?'':'checked'} style="width:20px;height:20px;flex:none;margin:0"><span style="flex:1;text-align:left">Partager mon niveau de badges et ma plaque</span></div>${PUBERR?'<div class="m" style="color:#ffb4a8;margin:0 0 8px">⚠️ Publication impossible : '+esc(PUBERR)+'</div>':''}<div class="row"><button class="btn s" id="xlcp">Copier</button><button class="btn s" id="xlsh">Envoyer…</button></div><button class="btn s" id="xlst" style="width:100%;margin-top:6px">Arrêter le partage</button>`
         :`<button class="btn" id="xlc" style="width:100%;margin-top:8px">🔗 Créer mon code ami</button>`)+`</div>`:'';
     if(CAN){const i=h.indexOf('<button class="btn" id="xmk"'),j=h.indexOf('<label style="margin-top:14px">');
       if(i>0&&j>i)h=h.slice(0,i)+live+`<details class="dtl" data-k="xl" ${WO.xl?'open':''}><summary>📜 Autre méthode : long code <span class="m">· ne se met pas à jour</span></summary>`+h.slice(i,j)+`</details>`+h.slice(j)}
