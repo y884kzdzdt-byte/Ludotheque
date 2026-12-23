@@ -130,7 +130,7 @@ button.chip{border:0;cursor:pointer;font-family:system-ui,sans-serif}.chip.sel{b
 .win::after{content:"";position:absolute;inset:0;background:linear-gradient(#2d2742 0%,#2d274200 30%,#2d274200 70%,#2d2742 100%);z-index:3;pointer-events:none}
 .reel{will-change:transform}.reel.spin{filter:blur(1.3px)}
 .it{height:50px;line-height:50px;text-align:center;font:600 20px/50px system-ui,sans-serif;padding:0 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lev{width:68px;height:150px;border-radius:34px;background:#2d2742;border:1.5px solid var(--bd);position:relative;flex:none}
+.lev{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer;width:68px;height:150px;border-radius:34px;background:#2d2742;border:1.5px solid var(--bd);position:relative;flex:none}
 .stick{position:absolute;left:50%;top:40px;width:10px;height:100px;margin-left:-5px;border-radius:5px;background:linear-gradient(#cfc8da,#8f87a0)}
 .knob{position:absolute;left:9px;top:8px;width:50px;height:50px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffa59b,#e8605a);box-shadow:0 3px 8px #0006;touch-action:none;cursor:grab;z-index:2}
 .cap{color:var(--mu);font-size:14px;text-align:center;margin-bottom:8px}
@@ -2921,9 +2921,11 @@ function tonight(){
   drawP();drawT();
   const kn=$('knob'),MAX=84;let y0=null,dy=0;
   const lever=()=>{kn.style.transition='transform .25s ease-in';kn.style.transform=`translateY(${MAX}px)`;setTimeout(()=>{kn.style.transition='transform .6s cubic-bezier(.3,1.6,.5,1)';kn.style.transform='none'},280);pull(upd)};
-  kn.onpointerdown=e=>{y0=e.clientY;dy=0;kn.style.transition='none';kn.setPointerCapture(e.pointerId)};
-  kn.onpointermove=e=>{if(y0===null)return;dy=Math.max(0,Math.min(MAX,e.clientY-y0));kn.style.transform=`translateY(${dy}px)`};
-  kn.onpointerup=()=>{if(y0===null)return;y0=null;if(dy<6||dy>MAX*.6)lever();else{kn.style.transition='transform .3s';kn.style.transform='none'}};
+  const lv=document.querySelector('.lev'),rel=()=>{if(y0===null)return;y0=null;kn.style.transition='transform .3s';kn.style.transform='none'};
+  lv.onpointerdown=e=>{y0=e.clientY;dy=0;kn.style.transition='none';try{lv.setPointerCapture(e.pointerId)}catch(_){}};
+  lv.onpointermove=e=>{if(y0===null)return;dy=Math.max(0,Math.min(MAX,e.clientY-y0));kn.style.transform=`translateY(${dy}px)`};
+  lv.onpointerup=()=>{if(y0===null)return;y0=null;if(dy<8||dy>MAX*.35)lever();else{kn.style.transition='transform .3s';kn.style.transform='none'}};
+  lv.onpointercancel=rel;
 }
 function pull(upd){
   if(spinning)return;
