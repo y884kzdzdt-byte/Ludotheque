@@ -30,6 +30,7 @@
       const inFam=f.m.includes(nm),elsewhere=(S.fams||[]).some(x=>x!==f&&x.m.includes(nm))||homeP().includes(nm);
       if(elsewhere&&!inFam)return;
       if(!inFam){f.m.push(nm);S.free=(S.free||[]).filter(x=>x!=nm);if(!S.players.includes(nm))S.players.push(nm);ch++}
+      S.rcv=S.rcv||{};S.rcv[nm]=f.id;
       S.pi=S.pi||{};S.bd=S.bd||{};const o=S.pi[nm]=S.pi[nm]||{};
       if(typeof r.b=='string'&&/^\d{4}-\d{2}-\d{2}$/.test(r.b)&&S.bd[nm]!==r.b){S.bd[nm]=r.b;ch++}
       if(r.x=='m'||r.x=='f'){if(o.sx!==r.x){o.sx=r.x;ch++}}

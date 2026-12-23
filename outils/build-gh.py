@@ -40,7 +40,7 @@ if mode=='couple':
     s=s.replace("'ludo_cmp'","'ludoC_cmp'").replace("getItem('ludo')","getItem('ludoC')").replace("setItem('ludo',","setItem('ludoC',").replace("'bdshown'","'bdshownC'")
     s=s.replace('<title>Ludothèque','<title>Notre ludothèque',1)
 assert s.count('xname:d.xname}')==1
-s=s.replace('xname:d.xname}','xname:d.xname,share:d.share}')
+s=s.replace('xname:d.xname}','xname:d.xname,share:d.share,rcv:d.rcv}')
 share=open('/home/claude/app-share.js',encoding='utf-8').read()
 assert s.rstrip().endswith('</html>') and s.count('</body>')==1
 s=s.replace('</body>','<script>'+share+'</script></body>')
