@@ -13,11 +13,11 @@
   const MSG={'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'E-mail ou mot de passe incorrect.','auth/user-not-found':'E-mail ou mot de passe incorrect.','auth/invalid-email':'Adresse e-mail invalide.','auth/too-many-requests':'Trop d’essais, réessaie dans quelques minutes.','auth/network-request-failed':'Pas de connexion internet.','auth/email-already-in-use':'Un compte existe déjà avec cet e-mail : connecte-toi.','auth/weak-password':'Mot de passe trop court (6 caractères minimum).'};
   let box=null;
   const mount=()=>{if(box)return box;const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);box=document.createElement('div');box.id='lgn';document.body.appendChild(box);return box};
-  let dbP=null,AUTH=null,USER=null,SIGN=false;
+  let dbP=null,AUTH=null,USER=null,SIGN=false,FS=null;
   const ready=f=>{if(document.body)f();else document.addEventListener('DOMContentLoaded',f)};
   const openDb=()=>{if(dbP)return dbP;dbP=new Promise(res=>{
     if(!window.firebase||!CFG.apiKey){res(null);return}
-    let fs;try{const app=firebase.apps&&firebase.apps.length?firebase.app():firebase.initializeApp(CFG);AUTH=firebase.auth();AUTH.languageCode='fr';fs=firebase.firestore();fs.settings({ignoreUndefinedProperties:true})}catch(e){console.error(e);res(null);return}
+    let fs;try{const app=firebase.apps&&firebase.apps.length?firebase.app():firebase.initializeApp(CFG);AUTH=firebase.auth();AUTH.languageCode='fr';fs=firebase.firestore();fs.settings({ignoreUndefinedProperties:true});FS=fs}catch(e){console.error(e);res(null);return}
     let done=false;
     const finish=(u)=>{if(done)return;done=true;USER=u;if(box)box.style.display='none';res(u?mkDb(fs,'users/'+u.uid+'/data/state','users/'+u.uid+'/covers'):null)};
     AUTH.onAuthStateChanged(u=>{
@@ -54,5 +54,5 @@
   window.ludoAcct={get email(){return USER?USER.email:null},get guest(){return !USER},
     logout:async()=>{try{await AUTH.signOut()}catch(e){}lsDel('ludo');lsDel(MK);location.reload()},
     login:()=>{lsDel(MK);location.reload()}};
-  window.claude={use:async k=>k=='assets'?assets:k=='downloads'?dl:k=='db'?openDb():k=='share'?openShare():null};
+  window.claude={use:async k=>k=='assets'?assets:k=='downloads'?dl:k=='db'?openDb():k=='share'?(async()=>{await openDb();return USER&&FS?mkShare(FS,true,USER.uid):openShare()})():null};
 })();
