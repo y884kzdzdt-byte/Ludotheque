@@ -32,10 +32,10 @@ label{font-size:13px;color:var(--mu);display:block;margin-top:8px}
 .btn.s{background:var(--card);color:var(--tx);border:1px solid var(--bd)}.btn.d{background:none;color:#c0392b;border:1px solid #c0392b55}
 .box{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin:12px 0}
 .box h3{margin:0 0 8px;font-size:14px;color:var(--mu);text-transform:uppercase;letter-spacing:.05em}
-.pav{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:2px solid #f3e6c4;box-sizing:border-box;vertical-align:middle;margin-right:4px;line-height:1;flex:none;color:#fff;font-weight:700;text-shadow:0 1px 2px #0008}
+.pav{padding-bottom:.08em;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:2px solid #f3e6c4;box-sizing:border-box;vertical-align:middle;margin-right:4px;line-height:1;flex:none;color:#fff;font-weight:700;text-shadow:0 1px 2px #0008}
 .pc{-webkit-appearance:none;appearance:none;flex:none;width:28px;height:28px;border-radius:50%;border:2px solid #f3e6c4;padding:0;background:none;cursor:pointer}.pc::-webkit-color-swatch-wrapper{padding:0}.pc::-webkit-color-swatch{border:0;border-radius:50%}.pc::-moz-color-swatch{border:0;border-radius:50%}.ic.on{background:var(--ac)!important;color:#2c1b12!important}.bw{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:14px}.bw i{display:block;height:10px;background:var(--ac);border-radius:5px}
 .ck{display:flex;flex-wrap:wrap;gap:6px}.ck label{margin:0;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:99px;padding:6px 12px;font-size:14px}
-.ck input{width:auto;margin-right:5px;padding:0}
+.ck input{width:auto;margin-right:5px;padding:0}.ck label.pk{display:flex;align-items:center;gap:10px;cursor:pointer;padding:6px 18px 6px 6px;font-size:16px}.ck label.pk input{display:none}.ck label.pk .pav{margin:0}.ck label.pk.on{background:#d1ac55;border-color:#e6c978;color:#2a1a0c;font-weight:600}.chip.on{background:#d1ac55;color:#2a1a0c;border-color:#e6c978}
 .hist{font-size:14px;display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--bd)}
 .hist button{border:0;background:none;color:var(--mu);cursor:pointer}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chip{background:var(--ac2);color:var(--ac);border-radius:99px;padding:5px 12px;font-size:14px}
@@ -2468,7 +2468,7 @@ function fiche(id){
   if($('lb'))$('lb').onclick=()=>{const n=$('ln').value.trim();if(!n)return;g.loan={to:n,d:new Date().toISOString().slice(0,10),fam:(FAMS().find(f=>f.name.toLowerCase()==n.toLowerCase())||{}).id};save();render();fiche(id)};
   sh.querySelectorAll('[data-lf]').forEach(b=>b.onclick=()=>{$('ln').value=b.dataset.lf});
   if($('lr'))$('lr').onclick=()=>{g.lh=(g.lh||0)+1;delete g.loan;save();render();fiche(id)};
-  if($('np'))$('np').onclick=()=>partie(id);
+  if($('np'))$('np').onclick=()=>{partie(id);shTop()};
   sh.querySelectorAll('[data-ex]').forEach(c=>c.onchange=()=>{const e=(g.ext||[]).find(x=>x.id==c.dataset.ex);if(e){e.own=c.checked;if(c.checked)e.wish=false;save();render();refiche(id)}});
   sh.querySelectorAll('[data-xd]').forEach(b=>b.onclick=()=>{g.ext=(g.ext||[]).filter(x=>x.id!=b.dataset.xd);save();render();fiche(id)});
   const addX=()=>{const n=$('xn').value.trim();if(!n)return;(g.ext=g.ext||[]).push({id:uid(),name:n,own:true,max:null});save();render();fiche(id)};
@@ -2476,7 +2476,7 @@ function fiche(id){
   if($('xwa'))$('xwa').onclick=()=>{(g.ext||[]).forEach(e=>{if(!e.own)e.wish=true});save();render();refiche(id)};
   $('xa').onclick=addX;$('xn').onkeydown=e=>{if(e.key=='Enter')addX()};
   $('xl').onclick=async()=>{const b=$('xl'),st=$('xs');b.disabled=true;b.textContent='🧙 Il cherche…';st.textContent='';try{const n=await findExt(id);save();render();fiche(id);$('xs').textContent=n?n+' extension'+(n>1?'s':'')+' trouvée'+(n>1?'s':'')+' : coche celles que tu as.':'Rien de nouveau à ajouter.'}catch(e){console.error(e);st.textContent=libErr(e);b.disabled=false;b.textContent='🧙 Chercher les extensions'}};
-  sh.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>partie(id,null,b.dataset.ed));
+  sh.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>{partie(id,null,b.dataset.ed);shTop()});
   if($('hcon'))$('hcon').onclick=()=>{g.hc=true;save();refiche(id)};
   if($('hcoff'))$('hcoff').onclick=()=>{g.hc=false;save();refiche(id)};
   {const addC=()=>{const n=capT($('chn').value);if(!n)return;g.chl=g.chl||[];if(!charsOf(g).some(x=>tkey(x)==tkey(n)))g.chl.push(n);save();refiche(id)};if($('cha')){$('cha').onclick=addC;$('chn').onkeydown=e=>{if(e.key=='Enter')addC()}}}
@@ -2495,23 +2495,23 @@ function charStats(g){const bc={},bp={};g.plays.forEach(p=>Object.entries(p.c||{
 function partie(id,pre,eid){
   const g=G(id),ed=eid?g.plays.find(p=>p.i==eid):null,today=new Date().toISOString().slice(0,10),def=ed?(ed.p||[]):(pre||[...homeP(),...(famOf(g)?famOf(g).m:[])]),cv=Object.assign({},ed&&ed.c||{});
   open(`<h2>${ed?'Modifier la partie':'Nouvelle partie'}</h2><div class="m">${esc(g.name)}</div>
-  <label>Date</label><input type="date" id="pd" value="${ed?ed.d:today}">
-  <label>Durée réelle en minutes (facultatif)</label><input id="pm" type="number" min="1" placeholder="ex. 90" value="${ed&&ed.m?ed.m:''}">
-  <label>Qui a joué ?</label><div class="ck" id="pp">${PL().map(n=>`<label><input type="checkbox" value="${esc(n)}" ${def.includes(n)?'checked':''}>${pTag(n)}${esc(n)}</label>`).join('')}</div>
+  <div class="row" style="gap:10px;align-items:flex-end"><div style="flex:1.3;min-width:0"><label>Date</label><input type="date" id="pd" value="${ed?ed.d:today}"></div><div style="flex:1;min-width:0"><label>Durée (min)</label><input id="pm" type="number" min="1" placeholder="facultatif" value="${ed&&ed.m?ed.m:''}"></div></div>
+  <label>Qui a joué ?</label><div class="ck" id="pp">${PL().map(n=>`<label class="pk${def.includes(n)?' on':''}"><input type="checkbox" value="${esc(n)}" ${def.includes(n)?'checked':''}>${pAv(n,36,20)}${esc(n)}</label>`).join('')}</div>
   ${FAMS().length?`<div class="chips">${FAMS().map(f=>`<button class="chip" data-f="${f.id}">＋ ${esc(f.name)}</button>`).join('')}</div>`:''}
   <div class="row"><input id="pn" placeholder="Nouveau joueur"><button class="btn s" id="pa" style="flex:none">Ajouter</button></div>
   ${g.hc?`<datalist id="chdl">${charsOf(g).map(c=>`<option value="${esc(c)}">`).join('')}</datalist><label>Personnages joués</label><div id="pcs"></div>`:''}
   <button class="btn s" id="who" style="width:100%;margin:6px 0">🎯 Qui commence ?</button><div class="m" id="whor" style="text-align:center;font-size:16px"></div>
   <label>Gagnant</label><select id="pw"></select>
   <label>Équipier du gagnant (jeux en équipe, facultatif)</label><select id="pt"></select>
-  <div class="row"><button class="btn s" id="cx">Annuler</button><button class="btn" id="ok">Enregistrer</button></div>`);
+  <div class="row"><button class="btn s cRd" id="cx">Annuler</button><button class="btn cGr" id="ok">Enregistrer</button></div>`);
   const checked=()=>[...document.querySelectorAll('#pp input:checked')].map(i=>i.value);
+  const famFull=(f,c)=>{const m=f.m.filter(n=>PL().includes(n));return m.length>0&&m.every(n=>c.includes(n))};
   const drawC=()=>{if(!g.hc)return;const c=checked();c.forEach(n=>{if(cv[n]===undefined)cv[n]=ed?'':lastChar(g,n)});$('pcs').innerHTML=c.map(n=>`<div class="bw"><span style="width:90px;flex:none">${esc(n)}</span><input data-cp="${esc(n)}" list="chdl" value="${esc(cv[n]||'')}" placeholder="Personnage"></div>`).join('')||'<span class="m">Coche d’abord les joueurs.</span>'};
-  const sync=()=>{const c=checked(),w0=$('pw').value,t0=$('pt').value,opt=c.map(n=>`<option>${esc(n)}</option>`).join('');$('pt').innerHTML='<option value="">— Aucun —</option>'+opt;$('pw').innerHTML='<option value="">— Personne / coopératif —</option>'+opt;$('pw').value=c.includes(w0)?w0:'';$('pt').value=c.includes(t0)?t0:'';drawC()};
+  const sync=()=>{const c=checked(),w0=$('pw').value,t0=$('pt').value,opt=c.map(n=>`<option>${esc(n)}</option>`).join('');$('pt').innerHTML='<option value="">— Aucun —</option>'+opt;$('pw').innerHTML='<option value="">— Personne / coopératif —</option>'+opt;$('pw').value=c.includes(w0)?w0:'';$('pt').value=c.includes(t0)?t0:'';drawC();document.querySelectorAll('#pp label').forEach(l=>l.classList.toggle('on',l.querySelector('input').checked));FAMS().forEach(f=>{const b=document.querySelector('[data-f="'+f.id+'"]');if(!b)return;const full=famFull(f,c);b.classList.toggle('on',full);b.textContent=(full?'－ ':'＋ ')+f.name})};
   if(ed){sync();$('pw').value=ed.w||'';$('pt').value=ed.t||''}else sync();
   $('pp').onchange=sync;if(g.hc)$('pcs').oninput=e=>{const t=e.target.dataset.cp;if(t!==undefined)cv[t]=e.target.value};
   $('who').onclick=()=>{const c=checked();if(!c.length)return;const r=$('whor'),b=$('who');b.disabled=true;let k=0;const t=setInterval(()=>{r.textContent='🎲 '+c[k++%c.length]},90);setTimeout(()=>{clearInterval(t);r.innerHTML='👉 <b>'+esc(c[Math.floor(Math.random()*c.length)])+'</b> commence !';b.disabled=false},2200)};
-  document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{const f=FAMS().find(x=>x.id==b.dataset.f);document.querySelectorAll('#pp input').forEach(i=>{if(f.m.includes(i.value))i.checked=true});sync()});
+  document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{const f=FAMS().find(x=>x.id==b.dataset.f),full=famFull(f,checked());document.querySelectorAll('#pp input').forEach(i=>{if(f.m.includes(i.value))i.checked=!full});sync()});
   $('pa').onclick=()=>{const n=$('pn').value.trim();if(n&&!S.players.includes(n)){S.players.push(n);save();partie(id,null,eid)}};
   $('cx').onclick=()=>fiche(id);
   $('ok').onclick=()=>{
@@ -2838,7 +2838,7 @@ function pull(upd){
     spinning=false;TQ.prev=w;if(JK){S.jackpot=1;fxConfetti(160)}save();reel.classList.remove('spin');
     if(!$('res'))return;
     $('res').innerHTML=`<div class="box top"><div class="m">👥 ${w.min}${maxP(w)!=w.min?'–'+maxP(w):''} joueurs · ⏱ ${w.dur} min</div><div class="m" style="margin:2px 0 8px">${why(w)}</div><div class="row"><button class="btn s" id="rf">Fiche</button><button class="btn" id="rp">On y joue !</button></div><div class="m" style="text-align:center">Pas convaincus ? Retire la manette 😉</div></div>`;
-    $('rf').onclick=()=>fiche(w.id);$('rp').onclick=()=>partie(w.id,TQ.pl.length?TQ.pl:null);
+    $('rf').onclick=()=>fiche(w.id);$('rp').onclick=()=>{partie(w.id,TQ.pl.length?TQ.pl:null);shTop()};
   },5100);
 }
 
