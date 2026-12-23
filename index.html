@@ -2968,8 +2968,6 @@ init();
   }
   function applyLive(code,d){
     const f=(S.fams||[]).find(x=>x.code==code);if(!f||!d||!Array.isArray(d.g))return;
-    const nn=String(d.n||'').trim().slice(0,60);
-    if(nn&&!same(nn,f.name)&&!same(nn,xName())){S.games.forEach(g=>{if(g.st=='friend'&&same(g.at,f.name))g.at=nn});f.name=nn}
     try{xImport({n:f.name,g:d.g})}catch(e){return}
     f.code=code;postRows(f,d.g,code);save();render();
   }
@@ -2980,13 +2978,46 @@ init();
   }
   const liveStart=()=>{try{(S.fams||[]).forEach(f=>{if(f.code)watch(f.code)})}catch(e){}};
   setTimeout(liveStart,2500);setInterval(liveStart,20000);
+  /* Choix de la famille de destination : rattacher à une famille existante ou en créer une nouvelle. */
+  function askFam(d,nGames){
+    return new Promise(res=>{
+      const fams=(S.fams||[]).filter(f=>!same(f.name,xName())),nm=String(d.n||'').trim(),match=fams.find(f=>same(f.name,nm));
+      const taken=v=>same(v,xName())||(S.fams||[]).some(f=>same(f.name,v));
+      const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:99990;background:#000b;display:flex;align-items:center;justify-content:center;padding:18px';
+      const rows=fams.map((f,i)=>`<div class="xar" style="display:flex;gap:12px;align-items:center;padding:12px;border:1px solid #6a4e32;border-radius:10px;margin:6px 0;cursor:pointer"><input type="radio" name="xaf" value="${esc(f.id)}" ${match&&match.id==f.id?'checked':''} style="width:20px;height:20px;flex:none;margin:0"><span style="flex:1;text-align:left;font-size:15px">Chez les <b>${esc(f.name)}</b></span></div>`).join('');
+      o.innerHTML=`<div style="background:#2c1b12;color:#f0e4cc;border:1.5px solid #d4aa4f;border-radius:16px;padding:18px;max-width:360px;width:100%;max-height:88vh;overflow:auto;font-family:Georgia,serif"><h3 style="margin:0 0 6px;color:#d4aa4f">📬 Une armoire arrive !</h3><div style="font-size:14px;opacity:.9;margin-bottom:10px">Envoyée sous le nom <b>« ${esc(nm)} »</b> (${nGames} jeux). Où la ranger ?</div>${rows}<div class="xar" style="display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid #6a4e32;border-radius:10px;margin:6px 0;cursor:pointer"><input type="radio" name="xaf" value="_new" ${match?'':'checked'} style="width:20px;height:20px;flex:none;margin:2px 0 0"><span style="flex:1;text-align:left;font-size:15px">➕ <b>Nouvelle famille</b><br><input id="xanm" value="${esc(taken(nm)?'':nm)}" placeholder="Nom (ex. Martin Lyon)" style="width:100%;box-sizing:border-box;margin-top:6px;padding:8px;border-radius:8px;border:1px solid #8a6d2f;background:#1a0f08;color:#f0e4cc;font-size:15px;display:block"></span></div><div id="xaer" style="color:#ffb4a8;font-size:13px;min-height:18px;margin-top:4px"></div><div style="display:flex;gap:8px;margin-top:8px"><button id="xano" style="flex:1;padding:12px;border:1px solid #8a6d2f;border-radius:10px;background:none;color:#f0e4cc;font-size:15px">Annuler</button><button id="xaok" style="flex:1;padding:12px;border:0;border-radius:10px;background:#d4aa4f;color:#2a1a0c;font-size:15px;font-weight:700">Valider</button></div></div>`;
+      document.body.appendChild(o);
+      const er=o.querySelector('#xaer'),inp=o.querySelector('#xanm');
+      o.querySelectorAll('.xar').forEach(d=>d.onclick=e=>{const r=d.querySelector('input[type=radio]');if(r)r.checked=true});
+      inp.onfocus=()=>{const r=o.querySelector('input[value=_new]');if(r)r.checked=true};
+      o.querySelector('#xano').onclick=()=>{o.remove();res(null)};
+      o.querySelector('#xaok').onclick=()=>{const v=(o.querySelector('input[name=xaf]:checked')||{}).value;
+        if(!v){er.textContent='Choisis une famille ou « Nouvelle famille ».';return}
+        if(v=='_new'){const n=inp.value.trim().slice(0,60);if(!n){er.textContent='Donne un nom à cette famille.';return}
+          if(taken(n)){er.textContent='Ce nom existe déjà : ajoute un détail, par exemple « '+n+' Lyon ».';return}
+          o.remove();res({name:n})}
+        else{o.remove();res({fam:fams.find(f=>f.id==v)})}};
+    })}
+  async function placeIn(d,code){
+    const ch=await askFam(d,d.g.length);if(!ch)return null;
+    const r=xImport({n:ch.fam?ch.fam.name:ch.name,g:d.g});
+    if(code){r.f.code=code;postRows(r.f,d.g,code)}
+    return r}
   async function liveAdd(raw){
     const code=norm(raw),sh=await SH();if(!sh)throw new Error('Le code en direct n’est pas disponible ici.');
     if(S.share&&S.share.code==code)throw new Error('C’est votre propre code 🙂');
     const d=await sh.read(code);if(!d||!d.n||!Array.isArray(d.g))throw new Error('Code incomplet.');
-    const r=xImport({n:d.n,g:d.g});r.f.code=code;postRows(r.f,d.g,code);save();watch(code);
+    const known=(S.fams||[]).find(f=>f.code==code);
+    let r;if(known){r=xImport({n:known.name,g:d.g});postRows(r.f,d.g,code)}else{r=await placeIn(d,code);if(!r)return 'Import annulé.'}
+    save();watch(code);
     tab='friend';FI=Math.max(0,fGroups().findIndex(x=>x.fam&&x.fam.id==r.f.id));render();
     return '✓ Armoire « Chez les '+r.f.name+' » : '+d.g.length+' jeux. Elle se mettra à jour toute seule.';
+  }
+  async function textAdd(v){
+    const d=await xRead(v);const f0=(S.fams||[]).find(f=>same(f.name,d.n));
+    let r;if(f0&&!f0.code){r=xImport(d)}else{r=await placeIn(d,null);if(!r)return 'Import annulé.'}
+    save();tab='friend';FI=Math.max(0,fGroups().findIndex(x=>x.fam&&x.fam.id==r.f.id));render();
+    return '✓ Armoire « Chez les '+r.f.name+' » : '+r.a+' ajouté'+(r.a>1?'s':'')+', '+r.up+' mis à jour'+(r.rm?', '+r.rm+' retiré'+(r.rm>1?'s':''):'')+'.';
   }
   /* ---------- écran « Échange avec les amis » ---------- */
   const _xH=xHTML;
@@ -3027,8 +3058,8 @@ init();
       iv.onclick=async()=>{const v=String(ic.value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
         if(v.length<8){m2.textContent='⚠️ Code trop court (8 caractères minimum).';return}
         try{const sh=await SH();await sh.setInvite(v);ic.value=v;m2.textContent='✓ Code enregistré.'}catch(e){m2.textContent='⚠️ '+(e.message||'Échec.')}}}
-    const im=document.getElementById('xim');if(im){const orig=im.onclick;im.onclick=async()=>{const v=document.getElementById('xin').value;
-      if(isLive(v)){try{ms('Recherche…');const t=await liveAdd(v);ms(t);document.getElementById('xin').value=''}catch(e){ms('⚠️ '+(e.message||'Code illisible.'))}}else orig()}}
+    const im=document.getElementById('xim');if(im){im.onclick=async()=>{const v=document.getElementById('xin').value;
+      try{ms('Recherche…');const t=isLive(v)?await liveAdd(v):await textAdd(v);ms(t);document.getElementById('xin').value=''}catch(e){ms('⚠️ '+(e.message||'Code illisible.'))}}}
   };
 })();
 </script></body></html>
