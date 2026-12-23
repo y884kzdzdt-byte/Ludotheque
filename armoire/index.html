@@ -2270,7 +2270,7 @@ function rollDie(em){
 }
 (()=>{
   document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('.hz,.hcat');if(!c)return;if(c.classList.contains('hcat'))catClick(c);else eggClick(c,e)});
-  let LP=0;document.addEventListener('pointerdown',e=>{const em=e.target.closest&&e.target.closest('.emb');if(em){clearTimeout(LP);LP=setTimeout(()=>rollDie(em),650)}});
+  let LP=0;document.addEventListener('pointerdown',e=>{const em=e.target.closest&&e.target.closest('.emb');if(em){clearTimeout(LP);LP=setTimeout(()=>rollDie(em),500)}});
   ['pointerup','pointercancel','pointerleave'].forEach(n=>document.addEventListener(n,()=>clearTimeout(LP)));
   document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('.emb'))e.preventDefault()});
   const KO=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];let ki=0;
