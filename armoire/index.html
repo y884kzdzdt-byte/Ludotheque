@@ -513,7 +513,7 @@ function render(){
     $('cname').innerHTML=plaque(HOUSE,'＋ Nouvelle famille','Touche la plaque','pour l’ajouter',T[3]);
     $('cprev').disabled=false;$('cnext').disabled=true;
     $('cdots').innerHTML=G3.map((_,i)=>`<i></i>`).join('')+'<i class="on"></i>'}
-  else if(tab=='friend'){const G3=fGroups();FI=Math.min(FI,G3.length-1);const gr=G3[FI],T=WOODS[FI%WOODS.length];
+  else if(tab=='friend'){const G3=fGroups();FI=Math.min(FI,G3.length-1);const gr=G3[FI],fx0=gr.fam&&gr.fam.stx,wi0=fx0?PW.findIndex(q=>q[3]==fx0.w):-1,T=wi0>=0?PW[wi0]:WOODS[FI%WOODS.length];
     $('cab').style.cssText=woodVars(T);
     $('cname').innerHTML=plaque(HOUSE,gr.fam?'Chez les '+gr.name:gr.name,gr.m.length?gr.m.join(', '):'Sans famille',gr.games.length+' jeu'+(gr.games.length>1?'x':''),T[3]);
     $('cprev').disabled=FI==0;$('cnext').disabled=false;
@@ -627,7 +627,8 @@ const PLS=[['Granit','b','#8f959c','le Château fort'],['Cuir et laiton','c','#8
 const plsOk=k=>k=='all'?['b','c','d','e'].every(roomOn):roomOn(k);
 function plkName(){const mx=plkMax(),i=PLT.findIndex(t=>t[0]==S.plk);if(i>=0&&i<=mx)return PLT[i][0];const j=PLS.findIndex(x=>x[0]==S.plk);if(j>=0&&plsOk(PLS[j][1]))return S.plk;return PLT[mx][0]}
 function plkCur(){const mx=plkMax(),i=PLT.findIndex(t=>t[0]==S.plk);return i>=0&&i<=mx?i:mx}
-function applyPlk(){const k=plkName();document.querySelectorAll('#cname,#mname').forEach(e=>{e.dataset.pl=k.toLowerCase().normalize('NFD').replace(/[^a-z]/g,'')})}
+function applyPlk(){const k=plkName(),pk=x=>String(x).toLowerCase().normalize('NFD').replace(/[^a-z]/g,'');document.querySelectorAll('#cname,#mname').forEach(e=>{e.dataset.pl=pk(k)});
+  if(tab=='friend'&&$('cname')){const G=fGroups(),g=G[Math.min(FI,G.length-1)],p=g&&g.fam&&g.fam.stx&&g.fam.stx.p;if(p&&[...PLT,...PLS].some(x=>x[0]==p))$('cname').dataset.pl=pk(p)}}
 const QW='JIJIETSHERLOCKHOLMES',QPOS=[13,4,19,7,1,16,10,3,20,8,14,5,17,2,11,18,6,12,9,15],QSEC=['nuit','dsst','nul','minuit','n77','chat','ballons','sapin','bonhomme','herisson','ballon','jackpot','konami','noct','artificier','sante','cupidon','crit20','fail1','marathon'];
 const LET={};QSEC.forEach((id,i)=>LET[id]=[QPOS[i],QW[QPOS[i]-1]]);
 const QSV={1:'<svg viewBox="0 0 24 24" fill="currentColor"><ellipse cx="12" cy="16" rx="5" ry="4.2"/><circle cx="5.500" cy="10" r="2.200"/><circle cx="10" cy="6" r="2.200"/><circle cx="14.500" cy="6" r="2.200"/><circle cx="19" cy="10" r="2.200"/></svg>',
@@ -2939,11 +2940,11 @@ init();
       if(typeof r.e=='string'&&r.e&&o.e!==r.e.slice(0,8)){o.e=r.e.slice(0,8);ch++}});
     return ch}
   const _xI=xImport;
-  xImport=function(d){const r=_xI(d);if(d&&d.p)try{applyPlayers(r.f,d.p)}catch(e){console.error(e)}return r};
+  xImport=function(d){const r=_xI(d);if(d&&d.p)try{applyPlayers(r.f,d.p)}catch(e){console.error(e)}if(d&&d.s&&typeof d.s=='object'&&!r.f.code)r.f.stx={b:+d.s.b||0,p:String(d.s.p||'').slice(0,40),w:String(d.s.w||'').slice(0,40)};return r};
   xMake=async function(){
     const n=xName();if(!n)throw new Error('Indique d’abord votre nom de famille.');
     const g=S.games.filter(x=>x.st=='own').map(x=>[x.name,x.min,x.max,x.dur,x.tags||[],x.series||'']),p=myPlayers();
-    const u=new TextEncoder().encode(JSON.stringify(p?{v:1,n,g,p}:{v:1,n,g}));
+    const o={v:1,n,g};if(p)o.p=p;if(S.share?.stats!==false)o.s={b:bdCount(),p:plkName(),w:(PW[wIdx()]||[])[3]||''};const u=new TextEncoder().encode(JSON.stringify(o));
     try{if(typeof CompressionStream=='function')return 'LUDO2:'+b64e(await zip(u,false))}catch(e){}
     return 'LUDO1:'+b64e(u)};
   const pubSoon=()=>{if(!CAN||!S.share||!S.share.code)return;clearTimeout(PT);PT=setTimeout(()=>doPub(false),2500)};
@@ -3027,7 +3028,7 @@ init();
     let h=_xH();
     const sc=S.share&&S.share.code;
     const live=CAN?`<div class="box" style="margin:12px 0 4px"><h3 style="margin-top:0">🔗 Code ami en direct</h3><div class="m">Un code court à donner à tes amis : leur appli reçoit tes jeux (titre, joueurs, durée, âge, couverture) et se met à jour toute seule. Ni notes ni parties. Tes joueurs (prénom, anniversaire, ♂/♀, avatar) sont envoyés aussi, sauf si tu décoches la case ci-dessous.</div>`+
-      (sc?`<div id="xlcode" style="font:700 26px Georgia,serif;letter-spacing:3px;text-align:center;margin:10px 0;color:var(--gold,#d4aa4f)">${esc(fmt(sc))}</div><div style="display:flex;gap:10px;align-items:center;margin:4px 0 10px;font-size:14px;cursor:pointer" id="xlstw"><input type="checkbox" id="xlstc" ${S.share.stats===false?'':'checked'} style="width:20px;height:20px;flex:none;margin:0"><span style="flex:1;text-align:left">Partager mon niveau de badges et ma plaque</span></div><div style="display:flex;gap:10px;align-items:center;margin:4px 0 10px;font-size:14px;cursor:pointer" id="xlplw"><input type="checkbox" id="xlplc" ${S.share.players===false?'':'checked'} style="width:20px;height:20px;flex:none;margin:0"><span style="flex:1;text-align:left">Partager nos joueurs (prénom, anniversaire, ♂/♀, avatar)</span></div>${PUBERR?'<div class="m" style="color:#ffb4a8;margin:0 0 8px">⚠️ Publication impossible : '+esc(PUBERR)+'</div>':''}<div class="row"><button class="btn s" id="xlcp">Copier</button><button class="btn s" id="xlsh">Envoyer…</button></div><button class="btn s" id="xlst" style="width:100%;margin-top:6px">Arrêter le partage</button>`
+      (sc?`<div id="xlcode" style="font:700 26px Georgia,serif;letter-spacing:3px;text-align:center;margin:10px 0;color:var(--gold,#d4aa4f)">${esc(fmt(sc))}</div><div style="display:flex;gap:10px;align-items:center;margin:4px 0 10px;font-size:14px;cursor:pointer" id="xlstw"><input type="checkbox" id="xlstc" ${S.share.stats===false?'':'checked'} style="width:20px;height:20px;flex:none;margin:0"><span style="flex:1;text-align:left">Partager mon niveau de badges, ma plaque et mon bois</span></div><div style="display:flex;gap:10px;align-items:center;margin:4px 0 10px;font-size:14px;cursor:pointer" id="xlplw"><input type="checkbox" id="xlplc" ${S.share.players===false?'':'checked'} style="width:20px;height:20px;flex:none;margin:0"><span style="flex:1;text-align:left">Partager nos joueurs (prénom, anniversaire, ♂/♀, avatar)</span></div>${PUBERR?'<div class="m" style="color:#ffb4a8;margin:0 0 8px">⚠️ Publication impossible : '+esc(PUBERR)+'</div>':''}<div class="row"><button class="btn s" id="xlcp">Copier</button><button class="btn s" id="xlsh">Envoyer…</button></div><button class="btn s" id="xlst" style="width:100%;margin-top:6px">Arrêter le partage</button>`
         :`<button class="btn" id="xlc" style="width:100%;margin-top:8px">🔗 Créer mon code ami</button>`)+`</div>`:'';
     if(CAN){const i=h.indexOf('<button class="btn" id="xmk"'),j=h.indexOf('<label style="margin-top:14px">');
       if(i>0&&j>i)h=h.slice(0,i)+live+`<details class="dtl" data-k="xl" ${WO.xl?'open':''}><summary>📜 Autre méthode : long code <span class="m">· ne se met pas à jour</span></summary>`+h.slice(i,j)+`</details>`+h.slice(j)}

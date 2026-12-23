@@ -37,11 +37,11 @@
       if(typeof r.e=='string'&&r.e&&o.e!==r.e.slice(0,8)){o.e=r.e.slice(0,8);ch++}});
     return ch}
   const _xI=xImport;
-  xImport=function(d){const r=_xI(d);if(d&&d.p)try{applyPlayers(r.f,d.p)}catch(e){console.error(e)}return r};
+  xImport=function(d){const r=_xI(d);if(d&&d.p)try{applyPlayers(r.f,d.p)}catch(e){console.error(e)}if(d&&d.s&&typeof d.s=='object'&&!r.f.code)r.f.stx={b:+d.s.b||0,p:String(d.s.p||'').slice(0,40),w:String(d.s.w||'').slice(0,40)};return r};
   xMake=async function(){
     const n=xName();if(!n)throw new Error('Indique d’abord votre nom de famille.');
     const g=S.games.filter(x=>x.st=='own').map(x=>[x.name,x.min,x.max,x.dur,x.tags||[],x.series||'']),p=myPlayers();
-    const u=new TextEncoder().encode(JSON.stringify(p?{v:1,n,g,p}:{v:1,n,g}));
+    const o={v:1,n,g};if(p)o.p=p;if(S.share?.stats!==false)o.s={b:bdCount(),p:plkName(),w:(PW[wIdx()]||[])[3]||''};const u=new TextEncoder().encode(JSON.stringify(o));
     try{if(typeof CompressionStream=='function')return 'LUDO2:'+b64e(await zip(u,false))}catch(e){}
     return 'LUDO1:'+b64e(u)};
   const pubSoon=()=>{if(!CAN||!S.share||!S.share.code)return;clearTimeout(PT);PT=setTimeout(()=>doPub(false),2500)};
@@ -125,7 +125,7 @@
     let h=_xH();
     const sc=S.share&&S.share.code;
     const live=CAN?`<div class="box" style="margin:12px 0 4px"><h3 style="margin-top:0">🔗 Code ami en direct</h3><div class="m">Un code court à donner à tes amis : leur appli reçoit tes jeux (titre, joueurs, durée, âge, couverture) et se met à jour toute seule. Ni notes ni parties. Tes joueurs (prénom, anniversaire, ♂/♀, avatar) sont envoyés aussi, sauf si tu décoches la case ci-dessous.</div>`+
-      (sc?`<div id="xlcode" style="font:700 26px Georgia,serif;letter-spacing:3px;text-align:center;margin:10px 0;color:var(--gold,#d4aa4f)">${esc(fmt(sc))}</div><div style="display:flex;gap:10px;align-items:center;margin:4px 0 10px;font-size:14px;cursor:pointer" id="xlstw"><input type="checkbox" id="xlstc" ${S.share.stats===false?'':'checked'} style="width:20px;height:20px;flex:none;margin:0"><span style="flex:1;text-align:left">Partager mon niveau de badges et ma plaque</span></div><div style="display:flex;gap:10px;align-items:center;margin:4px 0 10px;font-size:14px;cursor:pointer" id="xlplw"><input type="checkbox" id="xlplc" ${S.share.players===false?'':'checked'} style="width:20px;height:20px;flex:none;margin:0"><span style="flex:1;text-align:left">Partager nos joueurs (prénom, anniversaire, ♂/♀, avatar)</span></div>${PUBERR?'<div class="m" style="color:#ffb4a8;margin:0 0 8px">⚠️ Publication impossible : '+esc(PUBERR)+'</div>':''}<div class="row"><button class="btn s" id="xlcp">Copier</button><button class="btn s" id="xlsh">Envoyer…</button></div><button class="btn s" id="xlst" style="width:100%;margin-top:6px">Arrêter le partage</button>`
+      (sc?`<div id="xlcode" style="font:700 26px Georgia,serif;letter-spacing:3px;text-align:center;margin:10px 0;color:var(--gold,#d4aa4f)">${esc(fmt(sc))}</div><div style="display:flex;gap:10px;align-items:center;margin:4px 0 10px;font-size:14px;cursor:pointer" id="xlstw"><input type="checkbox" id="xlstc" ${S.share.stats===false?'':'checked'} style="width:20px;height:20px;flex:none;margin:0"><span style="flex:1;text-align:left">Partager mon niveau de badges, ma plaque et mon bois</span></div><div style="display:flex;gap:10px;align-items:center;margin:4px 0 10px;font-size:14px;cursor:pointer" id="xlplw"><input type="checkbox" id="xlplc" ${S.share.players===false?'':'checked'} style="width:20px;height:20px;flex:none;margin:0"><span style="flex:1;text-align:left">Partager nos joueurs (prénom, anniversaire, ♂/♀, avatar)</span></div>${PUBERR?'<div class="m" style="color:#ffb4a8;margin:0 0 8px">⚠️ Publication impossible : '+esc(PUBERR)+'</div>':''}<div class="row"><button class="btn s" id="xlcp">Copier</button><button class="btn s" id="xlsh">Envoyer…</button></div><button class="btn s" id="xlst" style="width:100%;margin-top:6px">Arrêter le partage</button>`
         :`<button class="btn" id="xlc" style="width:100%;margin-top:8px">🔗 Créer mon code ami</button>`)+`</div>`:'';
     if(CAN){const i=h.indexOf('<button class="btn" id="xmk"'),j=h.indexOf('<label style="margin-top:14px">');
       if(i>0&&j>i)h=h.slice(0,i)+live+`<details class="dtl" data-k="xl" ${WO.xl?'open':''}><summary>📜 Autre méthode : long code <span class="m">· ne se met pas à jour</span></summary>`+h.slice(i,j)+`</details>`+h.slice(j)}
