@@ -27,7 +27,7 @@
         const s=await doc(c).get();if(!s.exists){await doc(c).set({n:'',g:[],c:[],t:Date.now()});return c}}throw new Error('Impossible de créer un code, réessaie.')};
       api.publish=async(c,p,covers)=>{const old=await doc(c).get(),oc=old.exists&&Array.isArray(old.data().c)?old.data().c:[],have=new Set(oc),hs=Object.keys(covers||{});
         for(const h of hs){if(!have.has(h))await cv(c,h).set({d:covers[h]})}
-        await doc(c).set({n:p.n,g:p.g,c:hs,t:Date.now()});
+        const o={n:p.n,g:p.g,c:hs,t:Date.now()};if(p.s)o.s=p.s;await doc(c).set(o);
         for(const h of oc){if(!hs.includes(h))await cv(c,h).delete().catch(()=>{})}};
       api.getInvite=async()=>{const s=await fs.doc('config/invite').get();return s.exists?String(s.data().code||''):''};
       api.setInvite=async v=>{await fs.doc('config/invite').set({code:v})};
@@ -2943,8 +2943,9 @@ init();
     const sh=await SH();if(!sh||!sh.write)return;
     const n=xName();if(!n)return;
     const covers={},rows=S.games.filter(x=>x.st=='own').map(x=>{let h='';if(typeof x.img=='string'&&x.img.startsWith('data:')){h=sh.hash(x.img);covers[h]=x.img}return[x.name,x.min,x.max,x.dur,x.tags||[],x.series||'',+x.age||0,h]});
-    const sig=JSON.stringify([n,rows]);if(!force&&sig==SIG)return;
-    PUB=1;try{await sh.publish(S.share.code,{n,g:rows},covers);SIG=sig}catch(e){console.error(e)}finally{PUB=0}
+    const stats=S.share.stats===false?null:{b:bdCount(),p:plkName(),w:(PW[wIdx()]||[])[3]||''};
+    const sig=JSON.stringify([n,rows,stats]);if(!force&&sig==SIG)return;
+    PUB=1;try{await sh.publish(S.share.code,{n,g:rows,s:stats},covers);SIG=sig}catch(e){console.error(e)}finally{PUB=0}
   }
   const pubSoon=()=>{if(!CAN||!S.share||!S.share.code)return;clearTimeout(PT);PT=setTimeout(()=>doPub(false),2500)};
   const _save=save;
@@ -2966,10 +2967,11 @@ init();
       const h=String(r[7]||'').slice(0,40);if(h&&/^[a-z0-9]+$/.test(h)&&g.imgH!=h)Q.push({gid:g.id,h,c:code})});
     drain(code);
   }
+  function noteLive(f,d){f.gc=Array.isArray(d.g)?d.g.length:0;f.upd=+d.t||0;f.stx=d.s&&typeof d.s=='object'?{b:+d.s.b||0,p:String(d.s.p||'').slice(0,40),w:String(d.s.w||'').slice(0,40)}:null}
   function applyLive(code,d){
     const f=(S.fams||[]).find(x=>x.code==code);if(!f||!d||!Array.isArray(d.g))return;
     try{xImport({n:f.name,g:d.g})}catch(e){return}
-    f.code=code;postRows(f,d.g,code);save();render();
+    f.code=code;noteLive(f,d);postRows(f,d.g,code);save();render();
   }
   async function watch(code){
     if(W.has(code))return;W.set(code,0);
@@ -3001,14 +3003,14 @@ init();
   async function placeIn(d,code){
     const ch=await askFam(d,d.g.length);if(!ch)return null;
     const r=xImport({n:ch.fam?ch.fam.name:ch.name,g:d.g});
-    if(code){r.f.code=code;postRows(r.f,d.g,code)}
+    if(code){r.f.code=code;noteLive(r.f,d);postRows(r.f,d.g,code)}
     return r}
   async function liveAdd(raw){
     const code=norm(raw),sh=await SH();if(!sh)throw new Error('Le code en direct n’est pas disponible ici.');
     if(S.share&&S.share.code==code)throw new Error('C’est votre propre code 🙂');
     const d=await sh.read(code);if(!d||!d.n||!Array.isArray(d.g))throw new Error('Code incomplet.');
     const known=(S.fams||[]).find(f=>f.code==code);
-    let r;if(known){r=xImport({n:known.name,g:d.g});postRows(r.f,d.g,code)}else{r=await placeIn(d,code);if(!r)return 'Import annulé.'}
+    let r;if(known){r=xImport({n:known.name,g:d.g});noteLive(r.f,d);postRows(r.f,d.g,code)}else{r=await placeIn(d,code);if(!r)return 'Import annulé.'}
     save();watch(code);
     tab='friend';FI=Math.max(0,fGroups().findIndex(x=>x.fam&&x.fam.id==r.f.id));render();
     return '✓ Armoire « Chez les '+r.f.name+' » : '+d.g.length+' jeux. Elle se mettra à jour toute seule.';
@@ -3025,7 +3027,7 @@ init();
     let h=_xH();
     const sc=S.share&&S.share.code;
     const live=CAN?`<div class="box" style="margin:12px 0 4px"><h3 style="margin-top:0">🔗 Code ami en direct</h3><div class="m">Un code court à donner à tes amis : leur appli reçoit tes jeux (titre, joueurs, durée, âge, couverture) et se met à jour toute seule. Ni notes, ni parties, ni anniversaires.</div>`+
-      (sc?`<div id="xlcode" style="font:700 26px Georgia,serif;letter-spacing:3px;text-align:center;margin:10px 0;color:var(--gold,#d4aa4f)">${esc(fmt(sc))}</div><div class="row"><button class="btn s" id="xlcp">Copier</button><button class="btn s" id="xlsh">Envoyer…</button></div><button class="btn s" id="xlst" style="width:100%;margin-top:6px">Arrêter le partage</button>`
+      (sc?`<div id="xlcode" style="font:700 26px Georgia,serif;letter-spacing:3px;text-align:center;margin:10px 0;color:var(--gold,#d4aa4f)">${esc(fmt(sc))}</div><div style="display:flex;gap:10px;align-items:center;margin:4px 0 10px;font-size:14px;cursor:pointer" id="xlstw"><input type="checkbox" id="xlstc" ${S.share.stats===false?'':'checked'} style="width:20px;height:20px;flex:none;margin:0"><span style="flex:1;text-align:left">Partager mon niveau de badges et ma plaque</span></div><div class="row"><button class="btn s" id="xlcp">Copier</button><button class="btn s" id="xlsh">Envoyer…</button></div><button class="btn s" id="xlst" style="width:100%;margin-top:6px">Arrêter le partage</button>`
         :`<button class="btn" id="xlc" style="width:100%;margin-top:8px">🔗 Créer mon code ami</button>`)+`</div>`:'';
     h=h.replace('<button class="btn" id="xmk"',live+'<button class="btn" id="xmk"');
     h=h.replace('placeholder="Colle ici le code reçu"','placeholder="Code ami (ex. AB3KP-7XQ2M) ou long code reçu"');
@@ -3045,6 +3047,7 @@ init();
     const rr=()=>{WO.x=1;woodSheet()};
     const c=document.getElementById('xlc');if(c)c.onclick=async()=>{c.disabled=true;try{const sh=await SH();if(!xName()){ms('⚠️ Indique d’abord votre nom de famille.');c.disabled=false;return}
       const code=await sh.create();S.share={code,on:1};await save();await doPub(true);rr()}catch(e){ms('⚠️ '+(e.message||'Échec.'));c.disabled=false}};
+    const stw=document.getElementById('xlstw');if(stw){const ck=document.getElementById('xlstc');stw.onclick=e=>{if(e.target!==ck)ck.checked=!ck.checked;S.share.stats=ck.checked;save();doPub(true)}}
     const cp=document.getElementById('xlcp');if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText(fmt(S.share.code));ms('✓ Code copié.')}catch(e){ms('Note le code affiché.')}};
     const shb=document.getElementById('xlsh');if(shb)shb.onclick=async()=>{const t='Voici notre ludothèque ! Dans l’app Ludothèque (https://y884kzdzdt-byte.github.io/Ludotheque/) : Réglages de l’armoire → Données → Échange avec les amis → colle ce code ami : '+fmt(S.share.code);
       try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);ms('✓ Message copié, colle-le dans un SMS ou WhatsApp.')}}catch(e){}};
@@ -3061,5 +3064,22 @@ init();
     const im=document.getElementById('xim');if(im){im.onclick=async()=>{const v=document.getElementById('xin').value;
       try{ms('Recherche…');const t=isLive(v)?await liveAdd(v):await textAdd(v);ms(t);document.getElementById('xin').value=''}catch(e){ms('⚠️ '+(e.message||'Code illisible.'))}}}
   };
+
+  /* ---------- bandeau d'infos dans la fiche d'une famille d'amis ---------- */
+  const ago=t=>{if(!t)return'';const m=Math.max(0,Math.round((Date.now()-t)/60000));return m<2?'à l’instant':m<60?m+' min':m<1440?Math.round(m/60)+' h':Math.round(m/1440)+' j'};
+  const fBanner=f=>{
+    const tile=(ic,v,l)=>`<div style="flex:1;min-width:0;background:#1a0f08;border:1px solid #6a4e32;border-radius:12px;padding:10px 6px;text-align:center"><div style="font-size:20px">${ic}</div><b style="font-size:19px;color:#f0e4cc;display:block;line-height:1.2">${v}</b><div class="m" style="font-size:11px">${l}</div></div>`;
+    const card=(sw,l,v)=>`<div style="flex:1;min-width:0;background:#1a0f08;border:1px solid #6a4e32;border-radius:12px;padding:10px;display:flex;align-items:center;gap:10px"><span style="width:44px;height:26px;border-radius:6px;background:${sw};box-shadow:inset 0 0 0 1px #ffffff44;flex:none"></span><div style="min-width:0"><div class="m" style="font-size:11px">${l}</div><b style="color:#f0e4cc">${esc(v)}</b></div></div>`;
+    const local=S.games.filter(g=>g.st=='friend'&&g.at&&same(g.at,f.name)).length,st=f.stx;
+    const wins={};S.games.forEach(g=>(g.plays||[]).forEach(p=>{if(p.w&&(f.m||[]).includes(p.w))wins[p.w]=(wins[p.w]||0)+1}));
+    const ch=Object.entries(wins).sort((a,b)=>b[1]-a[1])[0];
+    const nj=f.gc!=null?f.gc:local;
+    const t1=[];if(nj)t1.push(tile('🎲',nj,nj>1?'jeux':'jeu'));if(st&&st.b)t1.push(tile('🏅',st.b,st.b>1?'badges':'badge'));if(f.code&&f.upd)t1.push(tile('📅',ago(f.upd),'dernière mise à jour'));
+    const t2=[];if(st){const P=PLT.find(t=>t[0]==st.p);if(P)t2.push(card(P[2].startsWith('linear')?P[2]:`linear-gradient(105deg,${P[2]},${P[2]}cc)`,'Plaque',P[0]));else if(st.p)t2.push(card('#8a7a62','Plaque',st.p));
+      const W=PW.find(t=>t[3]==st.w);if(W)t2.push(card(`linear-gradient(90deg,${woodC(W,50)},${woodC(W,30)},${woodC(W,16)})`,'Essence',W[3][0].toUpperCase()+W[3].slice(1)))}
+    if(!t1.length&&!t2.length&&!ch)return'';
+    return `<div style="margin:12px 0">${t1.length?`<div style="display:flex;gap:8px">${t1.join('')}</div>`:''}${t2.length?`<div style="display:flex;gap:8px;margin-top:8px">${t2.join('')}</div>`:''}${ch?`<div style="margin-top:8px;background:#1a0f08;border:1px solid #6a4e32;border-radius:12px;padding:10px 12px;font-size:14px">👑 Champion de la famille : <b>${esc(ch[0])}</b> <span class="m">(${ch[1]} victoire${ch[1]>1?'s':''} avec nous)</span></div>`:''}</div>`};
+  const _fS=famSheet;
+  famSheet=function(id){_fS.apply(this,arguments);try{const f=FAMS().find(x=>x.id==id),first=document.querySelector('#sh .m');if(f&&first&&!document.getElementById('fban')){const h=fBanner(f);if(h)first.insertAdjacentHTML('afterend','<div id="fban">'+h+'</div>')}}catch(e){console.error(e)}};
 })();
 </script></body></html>

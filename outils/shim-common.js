@@ -22,7 +22,7 @@
         const s=await doc(c).get();if(!s.exists){await doc(c).set({n:'',g:[],c:[],t:Date.now()});return c}}throw new Error('Impossible de créer un code, réessaie.')};
       api.publish=async(c,p,covers)=>{const old=await doc(c).get(),oc=old.exists&&Array.isArray(old.data().c)?old.data().c:[],have=new Set(oc),hs=Object.keys(covers||{});
         for(const h of hs){if(!have.has(h))await cv(c,h).set({d:covers[h]})}
-        await doc(c).set({n:p.n,g:p.g,c:hs,t:Date.now()});
+        const o={n:p.n,g:p.g,c:hs,t:Date.now()};if(p.s)o.s=p.s;await doc(c).set(o);
         for(const h of oc){if(!hs.includes(h))await cv(c,h).delete().catch(()=>{})}};
       api.getInvite=async()=>{const s=await fs.doc('config/invite').get();return s.exists?String(s.data().code||''):''};
       api.setInvite=async v=>{await fs.doc('config/invite').set({code:v})};
