@@ -22,9 +22,9 @@
       api.create=async()=>{for(let i=0;i<8;i++){const a=new Uint8Array(10);crypto.getRandomValues(a);const c=[...a].map(x=>AL[x%AL.length]).join('');
         const s=await doc(c).get();if(!s.exists){await doc(c).set(uid?{n:'',gj:'[]',c:[],t:Date.now(),owner:uid}:{n:'',gj:'[]',c:[],t:Date.now()});return c}}throw new Error('Impossible de créer un code, réessaie.')};
       api.publish=async(c,p,covers)=>{const old=await doc(c).get(),oc=old.exists&&Array.isArray(old.data().c)?old.data().c:[],have=new Set(oc),hs=Object.keys(covers||{});
-        for(const h of hs){if(!have.has(h))await cv(c,h).set({d:covers[h]})}
-        const o={n:p.n,gj:JSON.stringify(p.g),c:hs,t:Date.now()};if(p.s)o.s=p.s;if(uid)o.owner=uid;await doc(c).set(o);
-        for(const h of oc){if(!hs.includes(h))await cv(c,h).delete().catch(()=>{})}};
+        const ok=[];for(const h of hs){try{if(!have.has(h))await cv(c,h).set({d:covers[h]});ok.push(h)}catch(e){console.warn('cover',h,e)}}
+        const o={n:p.n,gj:JSON.stringify(p.g),c:ok,t:Date.now()};if(p.s)o.s=JSON.parse(JSON.stringify(p.s));if(uid)o.owner=uid;await doc(c).set(o);
+        for(const h of oc){if(!ok.includes(h))await cv(c,h).delete().catch(()=>{})}};
       api.getInvite=async()=>{const s=await fs.doc('config/invite').get();return s.exists?String(s.data().code||''):''};
       api.setInvite=async v=>{await fs.doc('config/invite').set({code:v})};
       api.stop=async c=>{const old=await doc(c).get();if(old.exists){for(const h of (old.data().c||[]))await cv(c,h).delete().catch(()=>{});await doc(c).delete()}};
