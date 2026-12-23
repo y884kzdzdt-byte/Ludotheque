@@ -190,7 +190,7 @@ body.lo-all h1{animation:lob 1.1s ease-in-out infinite}@keyframes lob{50%{opacit
 .bdg{position:absolute;top:2px;right:2px;font-style:normal;font-size:11px;background:#000b;border-radius:8px;padding:1px 5px;color:#fff}.bdg.pr{top:auto;bottom:2px;right:auto;left:2px;background:var(--ac);color:#2a1a0c}
 .mt{font:10px system-ui,sans-serif;color:var(--mu);text-align:center;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nm{font:700 11px 'Playfair Display',Georgia,serif;color:var(--tx);overflow:hidden;text-overflow:ellipsis}
 .btn{color:#2a1a0c}.sh.slot .btn{color:#fff}.chip.sel,.fab{color:#2a1a0c}
-.sh{background:#2a1a12;border-top:2px solid #c9a24b}.sh h2{color:var(--ac)}.sh.slot h2{color:var(--tx)}.sh.slot{border-top-color:#ffffff40}
+.sh{background:#2a1a12;border-top:2px solid #c9a24b}.btn.cGr{background:#4f7d5c;color:#f6f1e3;border:1px solid #7fa889}.btn.cOr{background:#c07a3a;color:#2a1a0c;border:1px solid #deaa72}.btn.cRd{background:#a03c38;color:#fbeee0;border:1px solid #c8706a}.sh h2{color:var(--ac)}.sh.slot h2{color:var(--tx)}.sh.slot{border-top-color:#ffffff40}
 .box.top{border-color:var(--ac)}
 html,body{max-width:100vw;overflow-x:hidden}
 .tabs{grid-template-columns:repeat(6,minmax(0,1fr));gap:34px 12px}.tab{grid-column:span 2}.tab:nth-child(n+4){grid-column:span 3}@media(min-width:560px){.tabs{grid-template-columns:repeat(5,minmax(0,1fr))}.tab,.tab:nth-child(n+4){grid-column:span 1}}
@@ -564,14 +564,15 @@ function render(){
 const NAV={st:[],replay:0,tr:0};
 const XC=f=>`<div class="xcw">${f=='close'&&NAV.tr&&NAV.st.length>1?'<button type="button" class="xb" aria-label="Retour" title="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>':''}<button type="button" class="xc" aria-label="Fermer" data-xc="${f}">✕</button></div>`;
 function open(h){$('sh').className='sh'+(NAV.tr&&NAV.st.length>1?' hb':'');$('sh').innerHTML=XC('close')+h;$('ov').classList.add('on')}
-function close(){NAV.st=[];$('ov').classList.remove('on')}
+function close(){NAV.st=[];$('ov').classList.remove('on');$('sh').scrollTop=0}
+const shTop=()=>{$('sh').scrollTop=0};
 document.addEventListener('click',e=>{const bk=e.target.closest&&e.target.closest('.xb');if(bk){e.stopPropagation();NAV.st.pop();const t=NAV.st[NAV.st.length-1];if(t){NAV.replay=1;try{t.fn()}finally{NAV.replay=0}}else close();return}const x=e.target.closest&&e.target.closest('.xc');if(!x)return;e.stopPropagation();x.dataset.xc=='close2'?close2():close()},true);
 $('ov2').onclick=e=>{if(e.target.id=='ov2')close2()};
 $('ov').onclick=e=>{if(e.target.id=='ov')close()};
 $('tabs').onclick=e=>{const b=e.target.closest('[data-t]'),t=b&&b.dataset.t;if(t){tab=t;render()}};
 $('q').oninput=render;$('so').onchange=render;
 $('dir').onclick=()=>{asc=!asc;$('dir').textContent=asc?'↑':'↓';render()};
-$('list').onclick=e=>{const g=e.target.closest('[data-id],[data-sg]');if(g)g.dataset.sg?seriesSheet(g.dataset.sg):fiche(g.dataset.id)};
+$('list').onclick=e=>{const g=e.target.closest('[data-id],[data-sg]');if(g)g.dataset.sg?seriesSheet(g.dataset.sg):(fiche(g.dataset.id),shTop())};
 $('add').onclick=()=>form();
 let RZ;addEventListener('resize',()=>{clearTimeout(RZ);RZ=setTimeout(render,150)});
 $('mname').onclick=e=>{if(e.target.closest&&e.target.closest('.emb'))return;WO={};woodSheet();
@@ -602,7 +603,7 @@ function CMPV(){try{const v=+localStorage.getItem('ludo_cmp');return v==1||v==2?
 $('cmpb').onclick=()=>{try{localStorage.setItem('ludo_cmp',(CMPV()+1)%3)}catch(e){}render()};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.xact');if(!b)return;e.stopPropagation();e.preventDefault();const L=b.dataset.xs?((S.sr||{})[b.dataset.xs]||{}).ext:((S.games.find(g=>g.id==b.dataset.xg)||{}).ext);const x=(L||[]).find(v=>v.id==b.dataset.xe);if(!x)return;if(b.classList.contains('xown')){x.own=true;x.wish=false;save();render();toast('✅ « '+esc(x.name)+' » est dans tes extensions',false);return}x.wish=!x.wish;save();render();toast(x.wish?'🛒 « '+esc(x.name)+' » passe dans Achat / Vente':'🧩 « '+esc(x.name)+' » retourne dans Extensions',false)},true);
 $('wishb').onclick=()=>{let n=0;S.games.filter(g=>g.st=='own').forEach(g=>(g.ext||[]).forEach(e=>{if(!e.own&&!e.wish){e.wish=true;n++}}));if(n){save();render()}toast(n?'🛒 '+n+' extension'+(n>1?'s':'')+' ajoutée'+(n>1?'s':'')+' à la liste':'Aucune extension manquante à ajouter. Cherche-les d’abord depuis la fiche d’un jeu (🧙).',false)};$('famb').onclick=()=>{if(tab=='trade')go(TI?-1:1);else joueurs()};
-$('alerts').onclick=e=>{const b=e.target.closest('[data-al],[data-id]');if(!b)return;if(b.dataset.al)soireeSheet();else fiche(b.dataset.id)};
+$('alerts').onclick=e=>{const b=e.target.closest('[data-al],[data-id]');if(!b)return;if(b.dataset.al)soireeSheet();else{fiche(b.dataset.id);shTop()}};
 $('tagbar').onclick=e=>{const t=e.target.dataset.tg;if(t){FT=FT.includes(t)?FT.filter(x=>x!=t):[...FT,t];render()}};
 const G=id=>S.games.find(g=>g.id==id);
 const rate=(g,pl)=>{const r=Object.entries(g.rates||{}).filter(([n])=>!pl.length||pl.includes(n)).map(x=>x[1]);return r.length?r.reduce((a,b)=>a+b,0)/r.length:0};
@@ -1307,7 +1308,7 @@ function seriesSheet(key,msg){
   ${serExtBox(info)}${serCharBox(info)}<div class="m" id="srm" style="margin-top:8px">${msg||''}</div>
   ${info.missing.length?`<button class="btn s" id="sxall" style="width:100%;margin:8px 0 0">🗑 Retirer les ${info.missing.length} suggestion${info.missing.length>1?'s':''} du bibliothécaire</button>`:''}${info.gs.some(x=>x.st=='wish'&&!x.xb)?`<button class="btn s" id="sxe" style="width:100%;margin:8px 0 0">🧩 Passer les ${info.gs.filter(x=>x.st=='wish'&&!x.xb).length} souhait${info.gs.filter(x=>x.st=='wish'&&!x.xb).length>1?'s':''} en extensions</button>`:''}<div class="row"><button class="btn s" id="srq">🧙 Chercher les boîtes</button><button class="btn s" id="sra">＋ Ajouter une boîte</button></div><button class="btn" id="src" style="width:100%">Fermer</button>`);
   const sh=$('sh');
-  sh.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>fiche(b.dataset.id));
+  sh.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{fiche(b.dataset.id);shTop()});
   const dropK=ns=>{const r=(S.sr=S.sr||{})[key]||(S.sr[key]={name:info.name,known:[]});r.dis=r.dis||[];ns.forEach(n=>{if(!r.dis.some(d=>same(d,n)))r.dis.push(n)});r.known=(r.known||[]).filter(k=>!ns.some(n=>same(n,k)));save();render()};
   sh.querySelectorAll('[data-xm]').forEach(b=>b.onclick=e=>{e.stopPropagation();const n=info.missing[+b.dataset.xm];dropK([n]);seriesSheet(key,'« '+esc(n)+' » retiré.')});
   if($('sxe'))$('sxe').onclick=()=>{const b=$('sxe');if(!b.dataset.c){b.dataset.c=1;b.textContent='Sûr ? Appuie encore pour confirmer';return}const W=info.gs.filter(x=>x.st=='wish'&&!x.xb);W.forEach(toExtSeries);save();tab='ext';render();close();toast('🧩 '+W.length+' extension'+(W.length>1?'s':'')+' passée'+(W.length>1?'s':'')+' dans Extensions',false)};
@@ -2560,8 +2561,8 @@ function fiche(id){
   <div class="box"><h3>Historique (${g.plays.length})</h3>${hist.map(p=>`<div class="hist"><span>${fd(p.d)}${p.w?' · 🏆 '+esc(p.w)+(p.c&&p.c[p.w]?' ('+esc(p.c[p.w])+')':'')+(p.t?' &amp; '+esc(p.t):''):''}${p.m?' · ⏱ '+p.m+' min':''}<br><span class="m">${(p.p||[]).map(n=>esc(n)+(p.c&&p.c[n]?' ('+esc(p.c[n])+')':'')).join(', ')}</span></span><span><button data-ed="${p.i}" title="Modifier">✎</button><button data-del="${p.i}">✕</button></span></div>`).join('')||'<span class="m">Aucune partie.</span>'}
   <button class="btn" style="width:100%;margin-top:10px" id="np">+ Enregistrer une partie</button></div>`:''}
   <div class="row">${[['own','Nos jeux'],['sale','À vendre'],['wish','Souhaits'],['friend','Chez des amis']].filter(t=>t[0]!=g.st&&(g.st!='wish'||t[0]=='own')&&!(t[0]=='wish'&&(g.st=='own'||g.st=='sale'))).map(t=>`<button class="btn s" data-mv="${t[0]}">→ ${t[1]}</button>`).join('')}${g.st=='wish'?(g.xb?'<button class="btn s" data-xbt="1">🛒 → Achat / Vente (souhaits)</button>':(g.series?'<button class="btn s" data-xbt="1">🧩 → Extensions disponibles</button>':'')+'<button class="btn s" data-toext="1">🧩 → Extension d’un jeu</button>'):''}</div>
-  ${g.series?`<div class="row"><button class="btn s" id="sers">📦 Voir la série « ${esc(g.series)} »</button></div>`:''}${g.st=='friend'?`<div class="row"><button class="btn s" id="disc">💛 Ça nous a plu : aux souhaits</button></div>`:''}${g.st=='sale'?`<div class="row"><button class="btn s" id="sold">✅ Marquer comme vendu</button></div>`:''}<div class="row"><button class="btn s" id="lib">🧙 Compléter avec le bibliothécaire</button></div><div class="m" id="libs"></div>
-  <div class="row"><button class="btn s" id="ed">Modifier</button><button class="btn d" id="rm">Supprimer</button></div>`);
+  ${g.series?`<div class="row"><button class="btn s" id="sers">📦 Voir la série « ${esc(g.series)} »</button></div>`:''}${g.st=='friend'?`<div class="row"><button class="btn s" id="disc">💛 Ça nous a plu : aux souhaits</button></div>`:''}${g.st=='sale'?`<div class="row"><button class="btn s" id="sold">✅ Marquer comme vendu</button></div>`:''}<div class="row"><button class="btn s cGr" id="lib">🧙 Compléter avec le bibliothécaire</button></div><div class="m" id="libs"></div>
+  <div class="row"><button class="btn s cOr" id="ed">Modifier</button><button class="btn d cRd" id="rm">Supprimer</button></div>`);
   const sh=$('sh');
   sh.querySelectorAll('[data-toext]').forEach(b=>b.onclick=()=>{if(g.series){const n=g.name;toExtSeries(g);save();tab='ext';render();close();toast('🧩 « '+esc(n)+' » est dans Extensions',false)}else toExtPick(g)});
   sh.querySelectorAll('[data-xbt]').forEach(b=>b.onclick=()=>{g.xb=!g.xb;if(!g.xb)delete g.xb;save();tab=g.xb?'ext':'trade';if(!g.xb)TI=1;render();close()});
@@ -2588,7 +2589,7 @@ function fiche(id){
   if($('sers'))$('sers').onclick=()=>seriesSheet(skey(g.series));
   if($('disc'))$('disc').onclick=()=>{g.disc=g.at||'';g.st='wish';save();render();close()};
   if($('sold'))$('sold').onclick=()=>{if($('sold').dataset.c){g.st='sold';g.sold=new Date().toISOString().slice(0,10);save();render();close()}else{$('sold').dataset.c=1;$('sold').textContent='Confirmer : le jeu quitte la ludothèque'}};
-  $('ed').onclick=()=>form(id);
+  $('ed').onclick=()=>{form(id);shTop()};
   $('lib').onclick=async()=>{const b=$('lib'),st=$('libs');b.disabled=true;b.textContent='🧙 Il cherche…';st.textContent='';try{await enrich(id);save();render();fiche(id)}catch(e){console.error(e);st.textContent=libErr(e);b.disabled=false;b.textContent='🧙 Compléter avec le bibliothécaire'}};
   $('rm').onclick=()=>{if($('rm').dataset.c){S.games=S.games.filter(x=>x.id!=id);save();render();close()}else{$('rm').dataset.c=1;$('rm').textContent='Confirmer ?'}};
 }
@@ -2668,7 +2669,7 @@ function form(id,def){
   <label>Notes</label><textarea id="fo" rows="3">${esc(g.note)}</textarea>
   <div class="row"><button class="btn s" id="cx">Annuler</button><button class="btn" id="ok">Enregistrer</button></div>
   <div class="row"><button class="btn s" id="pl">👥 Gérer les joueurs</button></div>`);
-  $('cx').onclick=()=>id?fiche(id):close();
+  $('cx').onclick=()=>{if(id){fiche(id);shTop()}else close()};
   $('ai').onclick=librarian;$('fs').onchange=()=>{const v=$('fs').value;$('fpw').style.display=v=='sale'?'block':'none';$('faw').style.display=v=='friend'?'block':'none'};if($('fx')){$('fx').onchange=()=>{if($('fx').checked)$('fxs').checked=false;$('fxsm').style.display='none';$('fxo').style.display=$('fx').checked?'':'none'};$('fxs').onchange=()=>{if($('fxs').checked){$('fx').checked=false;$('fxo').style.display='none'}$('fxsm').style.display=$('fxs').checked?'':'none'}};document.querySelectorAll('[data-fam]').forEach(b=>b.onclick=()=>{$('fat').value=b.dataset.fam});
   $('pl').onclick=joueurs;
   showFT=()=>{const v=$('ftg').value.split(',').map(t=>t.trim()).filter(Boolean);$('ftsel').innerHTML=v.map(t=>`<button class="chip sel" data-x="${esc(t)}">${esc(t)} ✕</button>`).join('');$('ftb').textContent='🏷️ '+(v.length?'Modifier les tags ('+v.length+')':'Choisir les tags');$('ftsel').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{$('ftg').value=v.filter(x=>x!=b.dataset.x).join(', ');showFT()})};
@@ -2767,7 +2768,7 @@ function famSheet(id){
   ${lent.length?`<div class="box"><h3>📤 Prêtés chez eux</h3>${lent.map(g=>`<div class="hist" data-id="${g.id}" style="cursor:pointer"><span>${esc(g.name)}</span><span class="m">depuis ${Math.round(dd2(g.loan.d,today))} j</span></div>`).join('')}</div>`:''}
   ${disc.length?`<div class="box"><h3>💛 Découvert chez eux</h3>${disc.map(g=>`<div class="hist" data-id="${g.id}" style="cursor:pointer"><span>${esc(g.name)}</span><span class="m">${g.st=='own'?'dans la collection':g.st=='wish'?'aux souhaits':''}</span></div>`).join('')}</div>`:''}
   <div class="row"><button class="btn s" id="fg">👥 Gérer</button><button class="btn" id="fc">Fermer</button></div>`);
-  $('sh').querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>fiche(b.dataset.id));
+  $('sh').querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{fiche(b.dataset.id);shTop()});
   $('fg').onclick=()=>famEdit(id);$('fc').onclick=close;
 }
 function cupYear(Y){const pts={};S.games.forEach(g=>g.plays.forEach(p=>{if((p.d||'').slice(0,4)!=Y||!p.w)return;const f=FAMS().find(x=>x.m.includes(p.w)),k=f?f.name:homeP().includes(p.w)?'Nous':null;if(k)pts[k]=(pts[k]||0)+1}));return Object.entries(pts).sort((a,b)=>b[1]-a[1])}
