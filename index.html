@@ -2836,18 +2836,20 @@ function famEdit(id){
   $('fest').onclick=()=>famSheet(id);
   $('fed').onclick=()=>{const b=$('fed');if(b.dataset.c){S.players=S.players.filter(x=>!f.m.includes(x));S.fams=S.fams.filter(x=>x.id!=f.id);save();FI=Math.max(0,FI-1);render();close()}else{b.dataset.c=1;b.textContent='Sûr ? (l’historique est conservé)'}};
   $('fec').onclick=close}
+let AO={};
 function amis(){
   const F=FAMS(),FR=(S.free||[]).filter(n=>S.players.includes(n));
   open(`<h2>👫 Nos amis</h2><div class="m">Tous les amis avec qui vous jouez, rangés par famille. Les noms d’une nouvelle armoire d’amis arrivent ici automatiquement. 🚚 = déménager un ami vers une autre famille.</div>
-  ${F.map(f=>`<div class="hist" style="border:0;margin-top:16px"><b style="font-family:Georgia,serif;font-size:24px;color:var(--ac)">${esc(f.name)}</b><span><button data-fe="${f.id}" title="Régler cette famille">⚙️</button></span></div>${f.m.map(pRowF).join('')||'<div class="m">Aucun membre.</div>'}<div class="row" style="margin:0"><input data-fi="${f.id}" placeholder="Ajouter un membre"><button class="btn s" data-fa="${f.id}" style="flex:none">Ajouter</button></div>`).join('')}
-  <div class="hist" style="border:0;margin-top:18px"><b style="font-family:Georgia,serif;font-size:24px;color:var(--ac)">Sans armoire</b></div><div class="m">Des amis qui n’ont pas de bibliothèque chez vous.</div>${FR.map(pRowF).join('')}
-  <div class="row"><input id="frn" placeholder="Prénom"><button class="btn s" id="fra" style="flex:none">Ajouter</button></div>
+  ${F.map(f=>`<details class="dtl" data-ao="${f.id}" ${AO[f.id]?'open':''}><summary style="font-size:20px"><span style="font-family:Georgia,serif;color:var(--ac)">${esc(f.name)}</span> <span class="m" style="font-size:14px">· ${f.m.length} joueur${f.m.length>1?'s':''}</span><button data-fe="${f.id}" title="Régler cette famille" aria-label="Régler ${esc(f.name)}" style="float:right;background:none;border:0;font-size:20px;cursor:pointer;padding:0 4px">⚙️</button></summary>${f.m.map(pRowF).join('')||'<div class="m">Aucun membre.</div>'}<div class="row" style="margin:0"><input data-fi="${f.id}" placeholder="Ajouter un membre"><button class="btn s" data-fa="${f.id}" style="flex:none">Ajouter</button></div></details>`).join('')}
+  <details class="dtl" data-ao="_free" ${AO._free?'open':''}><summary style="font-size:20px"><span style="font-family:Georgia,serif;color:var(--ac)">Sans armoire</span> <span class="m" style="font-size:14px">· ${FR.length} joueur${FR.length>1?'s':''}</span></summary><div class="m">Des amis qui n’ont pas de bibliothèque chez vous.</div>${FR.map(pRowF).join('')}
+  <div class="row"><input id="frn" placeholder="Prénom"><button class="btn s" id="fra" style="flex:none">Ajouter</button></div></details>
   <button class="btn s" id="fnf" style="width:100%;margin-top:14px">＋ Nouvelle famille (armoire d’amis)</button>
   <button class="btn s" id="cx" style="width:100%;margin-top:8px">Fermer</button>`);
   const sh=$('sh'),again=()=>amis();
   sh.querySelectorAll('[data-fa]').forEach(b=>b.onclick=()=>{const f=FAMS().find(x=>x.id==b.dataset.fa),n=capT(sh.querySelector(`[data-fi="${b.dataset.fa}"]`).value);if(f&&n){if(!f.m.includes(n))f.m.push(n);if(!S.players.includes(n))S.players.push(n);S.free=(S.free||[]).filter(x=>x!=n);save();render();again()}});
   $('fra').onclick=()=>{const n=capT($('frn').value);if(!n)return;if(!S.players.includes(n))S.players.push(n);if(!FAMS().some(f=>f.m.includes(n))&&!(S.free||[]).includes(n)){(S.free=S.free||[]).push(n)}save();render();again()};
-  sh.querySelectorAll('[data-fe]').forEach(b=>b.onclick=()=>famEdit(b.dataset.fe));
+  sh.querySelectorAll('details[data-ao]').forEach(d=>d.addEventListener('toggle',()=>{AO[d.dataset.ao]=d.open}));
+  sh.querySelectorAll('[data-fe]').forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();famEdit(b.dataset.fe)});
   $('fnf').onclick=famNew;$('cx').onclick=close;
   pBind(again,n=>{FAMS().forEach(f=>{f.m=f.m.filter(x=>x!=n)});S.free=(S.free||[]).filter(x=>x!=n);S.players=S.players.filter(x=>x!=n);if(S.pi)delete S.pi[n]});
 }
