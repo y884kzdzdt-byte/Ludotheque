@@ -886,6 +886,11 @@ function records(){
   if(bestC)add('char','🎭','Personnage en or',esc(bestC.c),esc(bestC.g.name)+' · '+bestC.w+' victoire'+(bestC.w>1?'s':'')+' sur '+bestC.n,bestC.w);
   const DU={};P.forEach(p=>{if(p.w&&p.t&&p.t!=p.w){const k=[p.w,p.t].sort().join('|');DU[k]=(DU[k]||0)+1}});
   const du=Object.entries(DU).sort((a,b)=>b[1]-a[1])[0];if(du)add('duo','🤝','Meilleur duo',du[0].split('|').map(esc).join(' &amp; '),du[1]+' victoire'+(du[1]>1?'s':'')+' en équipe',du[1]);
+  {const home=homeP(),L=[];let bestN=0;
+    home.forEach(a=>{const o={};P.forEach(p=>{const ws=WN(p);if(ws.length<2||!(p.p||[]).includes(a))return;(p.p||[]).forEach(b=>{if(b==a)return;const x=o[b]||(o[b]={n:0,w:0});x.n++;if(ws.includes(a)&&ws.includes(b))x.w++})});
+      const e=Object.entries(o).filter(([b,x])=>x.n>=3&&x.w>0).sort((u,v)=>v[1].w/v[1].n-u[1].w/u[1].n||v[1].w-u[1].w)[0];
+      if(e){const r=Math.round(e[1].w/e[1].n*100);bestN=Math.max(bestN,r);L.push(esc(a)+' → '+esc(e[0])+' · '+e[1].w+' sur '+e[1].n+' ('+r+' %)')}});
+    if(L.length)add('partner','👯','Meilleur partenaire',L.join('<br>'),'victoires ensemble ÷ parties d’équipe jouées ensemble (3 min.)',bestN)}
   return R;
 }
 function recordsBox(){
@@ -2730,9 +2735,9 @@ function guestRates(g){
 }
 function famFacts(f){
   const P=[];S.games.forEach(g=>g.plays.forEach(p=>P.push({...p,g})));P.sort((a,b)=>(a.d||'')<(b.d||'')?-1:(a.d||'')>(b.d||'')?1:0);
-  const home=new Set(homeP()),Ps=P.filter(p=>(p.p||[]).some(n=>f.m.includes(n))),duel=Ps.filter(p=>p.w&&(f.m.includes(p.w)||home.has(p.w))),us=duel.filter(p=>home.has(p.w)).length;
+  const home=new Set(homeP()),Ps=P.filter(p=>(p.p||[]).some(n=>f.m.includes(n))),duel=Ps.filter(p=>p.w&&!mixW(p)&&(f.m.includes(p.w)||home.has(p.w))),us=duel.filter(p=>home.has(p.w)).length;
   let ser=0,side=null;for(let i=duel.length-1;i>=0;i--){const s=home.has(duel[i].w)?'us':'them';if(side===null)side=s;if(s!=side)break;ser++}
-  const gm={};Ps.forEach(p=>{const o=gm[p.g.id]||(gm[p.g.id]={g:p.g,n:0,us:0,them:0});o.n++;if(home.has(p.w))o.us++;else if(f.m.includes(p.w))o.them++});
+  const gm={};Ps.forEach(p=>{if(mixW(p))return;const o=gm[p.g.id]||(gm[p.g.id]={g:p.g,n:0,us:0,them:0});o.n++;if(home.has(p.w))o.us++;else if(f.m.includes(p.w))o.them++});
   const A=Object.values(gm),fav=[...A].sort((a,b)=>b.n-a.n)[0],dt=[...A].filter(x=>x.them>x.us).sort((a,b)=>(b.them-b.us)-(a.them-a.us))[0],du=[...A].filter(x=>x.us>x.them).sort((a,b)=>(b.us-b.them)-(a.us-a.them))[0];
   const atT=Ps.filter(p=>{const x=famOf(p.g);return p.g.st=='friend'&&x&&x.id==f.id}).length;
   return{n:Ps.length,us,them:duel.length-us,ser,side,fav,dt,du,atT,la:Ps[Ps.length-1]};
@@ -2758,7 +2763,8 @@ function famSheet(id){
   $('sh').querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{fiche(b.dataset.id);shTop()});
   $('fg').onclick=()=>famEdit(id);$('fc').onclick=close;
 }
-function cupYear(Y){const pts={};S.games.forEach(g=>g.plays.forEach(p=>{if((p.d||'').slice(0,4)!=Y||!p.w)return;const f=FAMS().find(x=>x.m.includes(p.w)),k=f?f.name:homeP().includes(p.w)?'Nous':null;if(k)pts[k]=(pts[k]||0)+1}));return Object.entries(pts).sort((a,b)=>b[1]-a[1])}
+const mixW=p=>{const h=new Set(homeP()),F=FAMS();return new Set(WN(p).map(n=>h.has(n)?'#h':(F.find(x=>x.m.includes(n))||{id:n}).id)).size>1};
+function cupYear(Y){const pts={};S.games.forEach(g=>g.plays.forEach(p=>{if((p.d||'').slice(0,4)!=Y||!p.w||mixW(p))return;const f=FAMS().find(x=>x.m.includes(p.w)),k=f?f.name:homeP().includes(p.w)?'Nous':null;if(k)pts[k]=(pts[k]||0)+1}));return Object.entries(pts).sort((a,b)=>b[1]-a[1])}
 let CY=null;
 function cupBox(){
   if(!FAMS().length)return'';const ys=[...new Set(S.games.flatMap(g=>g.plays.map(p=>(p.d||'').slice(0,4))).filter(Boolean))].sort().reverse();if(!ys.length)return'';
