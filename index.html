@@ -636,7 +636,7 @@ Liste ses extensions officielles connues (ni les suites autonomes, ni les simple
 }
 
 /* ===== Plaque à paliers + quête Sherlock ===== */
-const PLT=[['Papier',0,'#f3efe6'],['Laine',3,'#e59a9f'],['Bois',7,'#c9a06a'],['Fer',13,'#9aa1ab'],['Bronze',19,'#c07a3e'],['Argent',27,'#d5dbe3'],['Or',34,'#e0c06a'],['Platine',42,'#cfd8e3'],['Émeraude',52,'#3fbf86'],['Saphir',60,'#4a7fe0'],['Rubis',69,'#e0506b'],['Améthyste',77,'#a874e0'],['Diamant',84,'#bdeaff'],['Obsidienne',88,'#2b1f3d']];
+const PLT=[['Papier',0,'#f3efe6'],['Laine',3,'#e59a9f'],['Bois',7,'#c9a06a'],['Fer',13,'#9aa1ab'],['Bronze',20,'#c07a3e'],['Argent',28,'#d5dbe3'],['Or',35,'#e0c06a'],['Platine',43,'#cfd8e3'],['Émeraude',54,'#3fbf86'],['Saphir',62,'#4a7fe0'],['Rubis',71,'#e0506b'],['Améthyste',80,'#a874e0'],['Diamant',87,'#bdeaff'],['Obsidienne',91,'#2b1f3d']];
 function bdCount(){const bg=S.bg||{},used=new Set();let n=0;BADGES.forEach(b=>{if(used.has(b[0]))return;const f=BFAM.find(x=>x.ids.includes(b[0])),ids=f?f.ids:[b[0]];ids.forEach(i=>used.add(i));if(ids.some(i=>bg[i]))n++});return n}
 function plkMaxReal(){const n=bdCount();let k=0;PLT.forEach((t,i)=>{if(n>=t[1])k=i});return k}
 function plkMax(){return devOn()?PLT.length-1:plkMaxReal()}
