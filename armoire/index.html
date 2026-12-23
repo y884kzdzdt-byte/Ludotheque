@@ -18,7 +18,7 @@
   const fmt=c=>norm(c).replace(/^(.{5})(.*)$/,'$1-$2');
   const mkShare=(fs,w,uid)=>{
     const doc=c=>fs.doc('shares/'+norm(c)),cv=(c,h)=>fs.doc('shares/'+norm(c)+'/covers/'+h);
-    const unpack=d=>{if(d&&typeof d.gj=='string'){try{d.g=JSON.parse(d.gj)}catch(e){d.g=[]}}return d};
+    const unpack=d=>{if(d&&typeof d.gj=='string'){try{d.g=JSON.parse(d.gj)}catch(e){d.g=[]}}if(d&&typeof d.pj=='string'){try{d.p=JSON.parse(d.pj)}catch(e){d.p=null}}return d};
     const api={norm,fmt,hash,write:!!w,
       read:async c=>{const s=await doc(c).get();if(!s.exists)throw new Error('Ce code n’existe pas, ou le partage est arrêté.');return unpack(s.data())},
       watch:(c,cb,err)=>doc(c).onSnapshot(s=>{if(s.exists)cb(unpack(s.data()));else if(err)err(new Error('gone'))},e=>{if(err)err(e)}),
@@ -28,7 +28,7 @@
         const s=await doc(c).get();if(!s.exists){await doc(c).set(uid?{n:'',gj:'[]',c:[],t:Date.now(),owner:uid}:{n:'',gj:'[]',c:[],t:Date.now()});return c}}throw new Error('Impossible de créer un code, réessaie.')};
       api.publish=async(c,p,covers)=>{const old=await doc(c).get(),oc=old.exists&&Array.isArray(old.data().c)?old.data().c:[],have=new Set(oc),hs=Object.keys(covers||{});
         const ok=[];for(const h of hs){try{if(!have.has(h))await cv(c,h).set({d:covers[h]});ok.push(h)}catch(e){console.warn('cover',h,e)}}
-        const o={n:p.n,gj:JSON.stringify(p.g),c:ok,t:Date.now()};if(p.s)o.s=JSON.parse(JSON.stringify(p.s));if(uid)o.owner=uid;await doc(c).set(o);
+        const o={n:p.n,gj:JSON.stringify(p.g),c:ok,t:Date.now()};if(p.s)o.s=JSON.parse(JSON.stringify(p.s));if(p.p)o.pj=JSON.stringify(p.p);if(uid)o.owner=uid;await doc(c).set(o);
         for(const h of oc){if(!ok.includes(h))await cv(c,h).delete().catch(()=>{})}};
       api.getInvite=async()=>{const s=await fs.doc('config/invite').get();return s.exists?String(s.data().code||''):''};
       api.setInvite=async v=>{await fs.doc('config/invite').set({code:v})};
@@ -2916,9 +2916,34 @@ init();
     const n=xName();if(!n)return;
     const covers={},rows=S.games.filter(x=>x.st=='own').map(x=>{let h='';if(typeof x.img=='string'&&x.img.startsWith('data:')){h=sh.hash(x.img);covers[h]=x.img}return[x.name,x.min,x.max,x.dur,x.tags||[],x.series||'',+x.age||0,h]});
     const stats=S.share.stats===false?null:{b:bdCount(),p:plkName(),w:(PW[wIdx()]||[])[3]||''};
-    const sig=JSON.stringify([n,rows,stats]);if(!force&&sig==SIG)return;
-    PUB=1;try{await sh.publish(S.share.code,{n,g:rows,s:stats},covers);SIG=sig;PUBERR=''}catch(e){console.error(e);PUBERR=String((e&&(e.code||e.message))||e).slice(0,140)}finally{PUB=0}
+    const pl=myPlayers(),sig=JSON.stringify([n,rows,stats,pl]);if(!force&&sig==SIG)return;
+    PUB=1;try{await sh.publish(S.share.code,{n,g:rows,s:stats,p:pl},covers);SIG=sig;PUBERR=''}catch(e){console.error(e);PUBERR=String((e&&(e.code||e.message))||e).slice(0,140)}finally{PUB=0}
   }
+  /* ---------- joueurs partagés (prénom, anniversaire, ♂/♀, avatar) ---------- */
+  const shareP=()=>!(S.share&&S.share.players===false);
+  const myPlayers=()=>{if(!shareP())return null;const out=[];homeP().forEach(n=>{const p=(S.pi||{})[n]||{},o={n:String(n).slice(0,40)},b=(S.bd||{})[n];
+    if(b&&/^\d{4}-\d{2}-\d{2}$/.test(b))o.b=b;if(p.sx=='m'||p.sx=='f')o.x=p.sx;if(p.c&&/^#[0-9a-f]{6}$/i.test(p.c))o.c=p.c;if(p.e)o.e=String(p.e).slice(0,8);out.push(o)});return out.length?out.slice(0,20):null};
+  function applyPlayers(f,list){
+    if(!f||!Array.isArray(list))return;let ch=0;
+    list.slice(0,20).forEach(r=>{if(!r||typeof r.n!='string')return;const n=r.n.trim().replace(/\s+/g,' ').slice(0,40);if(!n)return;
+      const key=n.toLowerCase(),ex=S.players.find(x=>x.toLowerCase()==key),nm=ex||n;
+      const inFam=f.m.includes(nm),elsewhere=(S.fams||[]).some(x=>x!==f&&x.m.includes(nm))||homeP().includes(nm);
+      if(elsewhere&&!inFam)return;
+      if(!inFam){f.m.push(nm);S.free=(S.free||[]).filter(x=>x!=nm);if(!S.players.includes(nm))S.players.push(nm);ch++}
+      S.pi=S.pi||{};S.bd=S.bd||{};const o=S.pi[nm]=S.pi[nm]||{};
+      if(typeof r.b=='string'&&/^\d{4}-\d{2}-\d{2}$/.test(r.b)&&S.bd[nm]!==r.b){S.bd[nm]=r.b;ch++}
+      if(r.x=='m'||r.x=='f'){if(o.sx!==r.x){o.sx=r.x;ch++}}
+      if(typeof r.c=='string'&&/^#[0-9a-f]{6}$/i.test(r.c)&&o.c!==r.c){o.c=r.c;ch++}
+      if(typeof r.e=='string'&&r.e&&o.e!==r.e.slice(0,8)){o.e=r.e.slice(0,8);ch++}});
+    return ch}
+  const _xI=xImport;
+  xImport=function(d){const r=_xI(d);if(d&&d.p)try{applyPlayers(r.f,d.p)}catch(e){console.error(e)}return r};
+  xMake=async function(){
+    const n=xName();if(!n)throw new Error('Indique d’abord votre nom de famille.');
+    const g=S.games.filter(x=>x.st=='own').map(x=>[x.name,x.min,x.max,x.dur,x.tags||[],x.series||'']),p=myPlayers();
+    const u=new TextEncoder().encode(JSON.stringify(p?{v:1,n,g,p}:{v:1,n,g}));
+    try{if(typeof CompressionStream=='function')return 'LUDO2:'+b64e(await zip(u,false))}catch(e){}
+    return 'LUDO1:'+b64e(u)};
   const pubSoon=()=>{if(!CAN||!S.share||!S.share.code)return;clearTimeout(PT);PT=setTimeout(()=>doPub(false),2500)};
   const _save=save;
   save=async function(){const r=await _save.apply(this,arguments);pubSoon();return r};
@@ -2942,7 +2967,7 @@ init();
   function noteLive(f,d){f.gc=Array.isArray(d.g)?d.g.length:0;f.upd=+d.t||0;f.stx=d.s&&typeof d.s=='object'?{b:+d.s.b||0,p:String(d.s.p||'').slice(0,40),w:String(d.s.w||'').slice(0,40)}:null}
   function applyLive(code,d){
     const f=(S.fams||[]).find(x=>x.code==code);if(!f||!d||!Array.isArray(d.g))return;
-    try{xImport({n:f.name,g:d.g})}catch(e){return}
+    try{xImport({n:f.name,g:d.g,p:d.p})}catch(e){return}
     f.code=code;noteLive(f,d);postRows(f,d.g,code);save();render();
   }
   async function watch(code){
@@ -2975,7 +3000,7 @@ init();
     })}
   async function placeIn(d,code){
     const ch=await askFam(d,d.g.length);if(!ch)return null;
-    const r=xImport({n:ch.fam?ch.fam.name:ch.name,g:d.g});
+    const r=xImport({n:ch.fam?ch.fam.name:ch.name,g:d.g,p:d.p});
     if(code){r.f.code=code;noteLive(r.f,d);postRows(r.f,d.g,code)}
     return r}
   async function liveAdd(raw){
@@ -2983,7 +3008,7 @@ init();
     if(S.share&&S.share.code==code)throw new Error('C’est votre propre code 🙂');
     const d=await sh.read(code);if(!d||!d.n||!Array.isArray(d.g))throw new Error('Code incomplet.');
     const known=(S.fams||[]).find(f=>f.code==code);
-    let r;if(known){r=xImport({n:known.name,g:d.g});noteLive(r.f,d);postRows(r.f,d.g,code)}else{r=await placeIn(d,code);if(!r)return 'Import annulé.'}
+    let r;if(known){r=xImport({n:known.name,g:d.g,p:d.p});noteLive(r.f,d);postRows(r.f,d.g,code)}else{r=await placeIn(d,code);if(!r)return 'Import annulé.'}
     save();watch(code);
     tab='friend';FI=Math.max(0,fGroups().findIndex(x=>x.fam&&x.fam.id==r.f.id));render();
     return '✓ Armoire « Chez les '+r.f.name+' » : '+d.g.length+' jeux. Elle se mettra à jour toute seule.';
@@ -2999,8 +3024,8 @@ init();
   xHTML=function(){
     let h=_xH();
     const sc=S.share&&S.share.code;
-    const live=CAN?`<div class="box" style="margin:12px 0 4px"><h3 style="margin-top:0">🔗 Code ami en direct</h3><div class="m">Un code court à donner à tes amis : leur appli reçoit tes jeux (titre, joueurs, durée, âge, couverture) et se met à jour toute seule. Ni notes, ni parties, ni anniversaires.</div>`+
-      (sc?`<div id="xlcode" style="font:700 26px Georgia,serif;letter-spacing:3px;text-align:center;margin:10px 0;color:var(--gold,#d4aa4f)">${esc(fmt(sc))}</div><div style="display:flex;gap:10px;align-items:center;margin:4px 0 10px;font-size:14px;cursor:pointer" id="xlstw"><input type="checkbox" id="xlstc" ${S.share.stats===false?'':'checked'} style="width:20px;height:20px;flex:none;margin:0"><span style="flex:1;text-align:left">Partager mon niveau de badges et ma plaque</span></div>${PUBERR?'<div class="m" style="color:#ffb4a8;margin:0 0 8px">⚠️ Publication impossible : '+esc(PUBERR)+'</div>':''}<div class="row"><button class="btn s" id="xlcp">Copier</button><button class="btn s" id="xlsh">Envoyer…</button></div><button class="btn s" id="xlst" style="width:100%;margin-top:6px">Arrêter le partage</button>`
+    const live=CAN?`<div class="box" style="margin:12px 0 4px"><h3 style="margin-top:0">🔗 Code ami en direct</h3><div class="m">Un code court à donner à tes amis : leur appli reçoit tes jeux (titre, joueurs, durée, âge, couverture) et se met à jour toute seule. Ni notes ni parties. Tes joueurs (prénom, anniversaire, ♂/♀, avatar) sont envoyés aussi, sauf si tu décoches la case ci-dessous.</div>`+
+      (sc?`<div id="xlcode" style="font:700 26px Georgia,serif;letter-spacing:3px;text-align:center;margin:10px 0;color:var(--gold,#d4aa4f)">${esc(fmt(sc))}</div><div style="display:flex;gap:10px;align-items:center;margin:4px 0 10px;font-size:14px;cursor:pointer" id="xlstw"><input type="checkbox" id="xlstc" ${S.share.stats===false?'':'checked'} style="width:20px;height:20px;flex:none;margin:0"><span style="flex:1;text-align:left">Partager mon niveau de badges et ma plaque</span></div><div style="display:flex;gap:10px;align-items:center;margin:4px 0 10px;font-size:14px;cursor:pointer" id="xlplw"><input type="checkbox" id="xlplc" ${S.share.players===false?'':'checked'} style="width:20px;height:20px;flex:none;margin:0"><span style="flex:1;text-align:left">Partager nos joueurs (prénom, anniversaire, ♂/♀, avatar)</span></div>${PUBERR?'<div class="m" style="color:#ffb4a8;margin:0 0 8px">⚠️ Publication impossible : '+esc(PUBERR)+'</div>':''}<div class="row"><button class="btn s" id="xlcp">Copier</button><button class="btn s" id="xlsh">Envoyer…</button></div><button class="btn s" id="xlst" style="width:100%;margin-top:6px">Arrêter le partage</button>`
         :`<button class="btn" id="xlc" style="width:100%;margin-top:8px">🔗 Créer mon code ami</button>`)+`</div>`:'';
     if(CAN){const i=h.indexOf('<button class="btn" id="xmk"'),j=h.indexOf('<label style="margin-top:14px">');
       if(i>0&&j>i)h=h.slice(0,i)+live+`<details class="dtl" data-k="xl" ${WO.xl?'open':''}><summary>📜 Autre méthode : long code <span class="m">· ne se met pas à jour</span></summary>`+h.slice(i,j)+`</details>`+h.slice(j)}
@@ -3023,6 +3048,7 @@ init();
     const c=document.getElementById('xlc');if(c)c.onclick=async()=>{c.disabled=true;try{const sh=await SH();if(!xName()){ms('⚠️ Indique d’abord votre nom de famille.');c.disabled=false;return}
       const code=await sh.create();S.share={code,on:1};await save();await doPub(true);rr()}catch(e){ms('⚠️ '+(e.message||'Échec.'));c.disabled=false}};
     const stw=document.getElementById('xlstw');if(stw){const ck=document.getElementById('xlstc');stw.onclick=e=>{if(e.target!==ck)ck.checked=!ck.checked;S.share.stats=ck.checked;save();doPub(true)}}
+    const plw=document.getElementById('xlplw');if(plw){const ck=document.getElementById('xlplc');plw.onclick=e=>{if(e.target!==ck)ck.checked=!ck.checked;S.share.players=ck.checked;save();doPub(true)}}
     const cp=document.getElementById('xlcp');if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText(fmt(S.share.code));ms('✓ Code copié.')}catch(e){ms('Note le code affiché.')}};
     const shb=document.getElementById('xlsh');if(shb)shb.onclick=async()=>{const t='Voici notre ludothèque ! Dans l’app Ludothèque (https://y884kzdzdt-byte.github.io/Ludotheque/) : Réglages de l’armoire → Données → Échange avec les amis → colle ce code ami : '+fmt(S.share.code);
       try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);ms('✓ Message copié, colle-le dans un SMS ou WhatsApp.')}}catch(e){}};
