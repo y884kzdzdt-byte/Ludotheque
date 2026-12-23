@@ -24,6 +24,22 @@
         for(const h of hs){if(!have.has(h))await cv(c,h).set({d:covers[h]})}
         await doc(c).set({n:p.n,g:p.g,c:hs,t:Date.now()});
         for(const h of oc){if(!hs.includes(h))await cv(c,h).delete().catch(()=>{})}};
+      api.getInvite=async()=>{const s=await fs.doc('config/invite').get();return s.exists?String(s.data().code||''):''};
+      api.setInvite=async v=>{await fs.doc('config/invite').set({code:v})};
       api.stop=async c=>{const old=await doc(c).get();if(old.exists){for(const h of (old.data().c||[]))await cv(c,h).delete().catch(()=>{});await doc(c).delete()}};
     }
     return api};
+
+  /* Base de données de l'appli : un document d'état + des couvertures à part (chemins paramétrés). */
+  const mkDb=(fs,statePath,covPath)=>{
+    const known=new Set(),mem={};
+    const getCov=async h=>{if(mem[h])return mem[h];
+      try{const s=await fs.doc(covPath+'/'+h).get();if(s.exists){return mem[h]=s.data().d}}catch(e){console.error(e)}return''};
+    const seen=()=>{try{(S.games||[]).forEach(g=>{if(typeof g.img=='string'&&g.img.startsWith('data:')){const h=hash(g.img);mem[h]=g.img;known.add(h)}})}catch(e){}};
+    const hydrate=async d=>{if(!d||!Array.isArray(d.games))return d;seen();await Promise.all(d.games.map(async g=>{if(typeof g.img=='string'&&g.img.startsWith('cov:')){const h=g.img.slice(4);known.add(h);g.img=await getCov(h)}}));return d};
+    const dehydrate=async d=>{const ps=[];(d.games||[]).forEach(g=>{if(typeof g.img=='string'&&g.img.startsWith('data:')){const h=hash(g.img);mem[h]=g.img;if(!known.has(h)){known.add(h);ps.push(fs.doc(covPath+'/'+h).set({d:g.img}).catch(e=>{known.delete(h);throw e}))}g.img='cov:'+h}});await Promise.all(ps);return d};
+    return{doc:p=>{const r=fs.doc(statePath);return{
+      set:async o=>{await dehydrate(o);await r.set(o)},
+      onSnapshot:(cb,err)=>r.onSnapshot(async s=>{if(!s.exists){cb({exists:false,data:()=>null});return}const d=await hydrate(JSON.parse(JSON.stringify(s.data())));cb({exists:true,data:()=>d})},err||(()=>{}))}}}};
+
+  const normInv=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');

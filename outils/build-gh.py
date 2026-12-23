@@ -29,16 +29,16 @@ shim=open('/home/claude/shim-%s.js'%mode,encoding='utf-8').read().replace('/*COM
 head=''
 cfg=json.load(open(sys.argv[4]))
 shim=shim.replace('/*CONFIG*/{}',json.dumps(cfg,ensure_ascii=False))
+assert s.count("setTimeout(r,10000)")==1
+s=s.replace("setTimeout(r,10000)","setTimeout(r,900000)")
+V='10.12.2'
+head=''.join('<script src="https://www.gstatic.com/firebasejs/%s/firebase-%s-compat.js"></script>'%(V,x) for x in ('app','auth','firestore'))
 if mode=='couple':
     # clés de stockage distinctes (même domaine que la version famille)
     for k in ("'ludo_cmp'","'ludo'","'bdshown'"):
         assert k in s
     s=s.replace("'ludo_cmp'","'ludoC_cmp'").replace("getItem('ludo')","getItem('ludoC')").replace("setItem('ludo',","setItem('ludoC',").replace("'bdshown'","'bdshownC'")
-    assert s.count("setTimeout(r,10000)")==1
-    s=s.replace("setTimeout(r,10000)","setTimeout(r,900000)")
     s=s.replace('<title>Ludothèque','<title>Notre ludothèque',1)
-    V='10.12.2'
-    head=''.join('<script src="https://www.gstatic.com/firebasejs/%s/firebase-%s-compat.js"></script>'%(V,x) for x in ('app','auth','firestore'))
 assert s.count('xname:d.xname}')==1
 s=s.replace('xname:d.xname}','xname:d.xname,share:d.share}')
 share=open('/home/claude/app-share.js',encoding='utf-8').read()

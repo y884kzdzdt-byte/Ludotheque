@@ -70,8 +70,16 @@
         :`<button class="btn" id="xlc" style="width:100%;margin-top:8px">🔗 Créer mon code ami</button>`)+`</div>`:'';
     h=h.replace('<button class="btn" id="xmk"',live+'<button class="btn" id="xmk"');
     h=h.replace('placeholder="Colle ici le code reçu"','placeholder="Code ami (ex. AB3KP-7XQ2M) ou long code reçu"');
+    h+=acctHTML();
     return h;
   };
+  const acctHTML=()=>{
+    if(window.ludoAcct){const A=ludoAcct;
+      return `<div class="box" style="margin:12px 0 4px"><h3 style="margin-top:0">👤 Compte</h3>`+(A.guest?
+        `<div class="m">Tu utilises l’appli <b>sans compte</b> : tes jeux restent dans ce navigateur. Avec un compte, ils sont sauvegardés en ligne et tu les retrouves sur tous tes appareils.<br><br><b>Si le compte contient déjà des jeux</b>, ils remplaceront ceux de ce navigateur : pense à exporter d’abord (💾 Données).</div><button class="btn" id="acin" style="width:100%;margin-top:8px">Me connecter / Créer un compte</button>`
+        :`<div class="m">Connecté : <b>${esc(A.email||'')}</b><br>Tes jeux sont sauvegardés en ligne.</div><button class="btn s" id="acout" style="width:100%;margin-top:8px">Me déconnecter</button>`)+`</div>`}
+    if(CAN)return `<div class="box" style="margin:12px 0 4px"><h3 style="margin-top:0">🔑 Code d’invitation des amis</h3><div class="m">Les amis le tapent pour créer un compte dans la version famille. Écris-le comme tu veux : majuscules, accents et espaces sont ignorés.</div><input id="invc" placeholder="Code d’invitation" autocomplete="off" style="width:100%;box-sizing:border-box;margin-top:8px"><button class="btn s" id="invs" style="width:100%;margin-top:8px">Enregistrer le code</button><div class="m" id="invm"></div></div>`;
+    return ''};
   const _xB=xBind;
   xBind=function(){
     _xB();
@@ -83,6 +91,13 @@
       try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);ms('✓ Message copié, colle-le dans un SMS ou WhatsApp.')}}catch(e){}};
     const st=document.getElementById('xlst');if(st)st.onclick=async()=>{if(st.dataset.ok!='1'){st.dataset.ok='1';st.textContent='Sûr ? Appuie à nouveau pour arrêter';return}
       try{const sh=await SH();await sh.stop(S.share.code);delete S.share;SIG='';await save();rr()}catch(e){ms('⚠️ '+(e.message||'Échec.'))}};
+    const ai=document.getElementById('acin');if(ai)ai.onclick=()=>ludoAcct.login();
+    const ao=document.getElementById('acout');if(ao)ao.onclick=()=>{if(ao.dataset.ok!='1'){ao.dataset.ok='1';ao.textContent='Sûr ? Appuie à nouveau pour te déconnecter';return}ludoAcct.logout()};
+    const iv=document.getElementById('invs');if(iv){const m2=document.getElementById('invm'),ic=document.getElementById('invc');
+      SH().then(sh=>sh&&sh.getInvite().then(v=>{if(v)m2.textContent='Code actuel enregistré (non affiché).'}).catch(()=>{}));
+      iv.onclick=async()=>{const v=String(ic.value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+        if(v.length<8){m2.textContent='⚠️ Code trop court (8 caractères minimum).';return}
+        try{const sh=await SH();await sh.setInvite(v);ic.value='';m2.textContent='✓ Code enregistré.'}catch(e){m2.textContent='⚠️ '+(e.message||'Échec.')}}}
     const im=document.getElementById('xim');if(im){const orig=im.onclick;im.onclick=async()=>{const v=document.getElementById('xin').value;
       if(isLive(v)){try{ms('Recherche…');const t=await liveAdd(v);ms(t);document.getElementById('xin').value=''}catch(e){ms('⚠️ '+(e.message||'Code illisible.'))}}else orig()}}
   };

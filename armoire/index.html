@@ -29,9 +29,25 @@
         for(const h of hs){if(!have.has(h))await cv(c,h).set({d:covers[h]})}
         await doc(c).set({n:p.n,g:p.g,c:hs,t:Date.now()});
         for(const h of oc){if(!hs.includes(h))await cv(c,h).delete().catch(()=>{})}};
+      api.getInvite=async()=>{const s=await fs.doc('config/invite').get();return s.exists?String(s.data().code||''):''};
+      api.setInvite=async v=>{await fs.doc('config/invite').set({code:v})};
       api.stop=async c=>{const old=await doc(c).get();if(old.exists){for(const h of (old.data().c||[]))await cv(c,h).delete().catch(()=>{});await doc(c).delete()}};
     }
     return api};
+
+  /* Base de données de l'appli : un document d'état + des couvertures à part (chemins paramétrés). */
+  const mkDb=(fs,statePath,covPath)=>{
+    const known=new Set(),mem={};
+    const getCov=async h=>{if(mem[h])return mem[h];
+      try{const s=await fs.doc(covPath+'/'+h).get();if(s.exists){return mem[h]=s.data().d}}catch(e){console.error(e)}return''};
+    const seen=()=>{try{(S.games||[]).forEach(g=>{if(typeof g.img=='string'&&g.img.startsWith('data:')){const h=hash(g.img);mem[h]=g.img;known.add(h)}})}catch(e){}};
+    const hydrate=async d=>{if(!d||!Array.isArray(d.games))return d;seen();await Promise.all(d.games.map(async g=>{if(typeof g.img=='string'&&g.img.startsWith('cov:')){const h=g.img.slice(4);known.add(h);g.img=await getCov(h)}}));return d};
+    const dehydrate=async d=>{const ps=[];(d.games||[]).forEach(g=>{if(typeof g.img=='string'&&g.img.startsWith('data:')){const h=hash(g.img);mem[h]=g.img;if(!known.has(h)){known.add(h);ps.push(fs.doc(covPath+'/'+h).set({d:g.img}).catch(e=>{known.delete(h);throw e}))}g.img='cov:'+h}});await Promise.all(ps);return d};
+    return{doc:p=>{const r=fs.doc(statePath);return{
+      set:async o=>{await dehydrate(o);await r.set(o)},
+      onSnapshot:(cb,err)=>r.onSnapshot(async s=>{if(!s.exists){cb({exists:false,data:()=>null});return}const d=await hydrate(JSON.parse(JSON.stringify(s.data())));cb({exists:true,data:()=>d})},err||(()=>{}))}}}};
+
+  const normInv=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
 
   const CFG={"apiKey": "AIzaSyByqMUBpPanDSNxTnw8kRkSpZ0phm-m_QY", "authDomain": "ludotheque-a8a2a.firebaseapp.com", "projectId": "ludotheque-a8a2a", "storageBucket": "ludotheque-a8a2a.firebasestorage.app", "messagingSenderId": "308064189772", "appId": "1:308064189772:web:60c722b53a188cb93723e9"};
   const css='#lgn{position:fixed;inset:0;z-index:99999;background:#173528;display:none;align-items:center;justify-content:center;padding:20px;font-family:Georgia,serif;color:#f3e6c4}#lgn .c{width:100%;max-width:340px;text-align:center}#lgn h1{font-size:30px;color:#d4aa4f;margin:0 0 6px}#lgn p{margin:0 0 18px;opacity:.85;font-size:15px}#lgn input{width:100%;box-sizing:border-box;margin:6px 0;padding:14px;border-radius:12px;border:1px solid #8a6d2f;background:#2a1a0c;color:#f3e6c4;font-size:16px}#lgn button{width:100%;margin-top:10px;padding:14px;border:0;border-radius:12px;background:#d4aa4f;color:#2a1a0c;font-size:17px;font-weight:700}#lgn .e{color:#ffb4a8;min-height:20px;margin-top:10px;font-size:14px}';
@@ -48,15 +64,7 @@
       if(document.body)show();else document.addEventListener('DOMContentLoaded',show);return}
     let app,auth,fs;try{app=firebase.apps&&firebase.apps.length?firebase.app():firebase.initializeApp(CFG);auth=firebase.auth();fs=firebase.firestore();fs.settings({ignoreUndefinedProperties:true})}catch(e){console.error(e);res(null);return}
     window.ludoLogout=()=>auth.signOut().then(()=>location.reload());
-    const known=new Set(),mem={};
-    const getCov=async h=>{if(mem[h])return mem[h];
-      try{const s=await fs.doc('covers/'+h).get();if(s.exists){return mem[h]=s.data().d}}catch(e){console.error(e)}return''};
-    const seen=()=>{try{(S.games||[]).forEach(g=>{if(typeof g.img=='string'&&g.img.startsWith('data:')){const h=hash(g.img);mem[h]=g.img;known.add(h)}})}catch(e){}};
-    const hydrate=async d=>{if(!d||!Array.isArray(d.games))return d;seen();await Promise.all(d.games.map(async g=>{if(typeof g.img=='string'&&g.img.startsWith('cov:')){const h=g.img.slice(4);known.add(h);g.img=await getCov(h)}}));return d};
-    const dehydrate=async d=>{const ps=[];(d.games||[]).forEach(g=>{if(typeof g.img=='string'&&g.img.startsWith('data:')){const h=hash(g.img);mem[h]=g.img;if(!known.has(h)){known.add(h);ps.push(fs.doc('covers/'+h).set({d:g.img}).catch(e=>{known.delete(h);throw e}))}g.img='cov:'+h}});await Promise.all(ps);return d};
-    const db={doc:p=>{const r=fs.doc(p.replace(/^app\//,'couple/'));return{
-      set:async o=>{await dehydrate(o);await r.set(o)},
-      onSnapshot:(cb,err)=>r.onSnapshot(async s=>{if(!s.exists){cb({exists:false,data:()=>null});return}const d=await hydrate(JSON.parse(JSON.stringify(s.data())));cb({exists:true,data:()=>d})},err||(()=>{}))}}};
+    const db=mkDb(fs,'couple/state','covers');
     db.share=mkShare(fs,true);
     let first=true;
     auth.onAuthStateChanged(u=>{
@@ -2947,8 +2955,16 @@ init();
         :`<button class="btn" id="xlc" style="width:100%;margin-top:8px">🔗 Créer mon code ami</button>`)+`</div>`:'';
     h=h.replace('<button class="btn" id="xmk"',live+'<button class="btn" id="xmk"');
     h=h.replace('placeholder="Colle ici le code reçu"','placeholder="Code ami (ex. AB3KP-7XQ2M) ou long code reçu"');
+    h+=acctHTML();
     return h;
   };
+  const acctHTML=()=>{
+    if(window.ludoAcct){const A=ludoAcct;
+      return `<div class="box" style="margin:12px 0 4px"><h3 style="margin-top:0">👤 Compte</h3>`+(A.guest?
+        `<div class="m">Tu utilises l’appli <b>sans compte</b> : tes jeux restent dans ce navigateur. Avec un compte, ils sont sauvegardés en ligne et tu les retrouves sur tous tes appareils.<br><br><b>Si le compte contient déjà des jeux</b>, ils remplaceront ceux de ce navigateur : pense à exporter d’abord (💾 Données).</div><button class="btn" id="acin" style="width:100%;margin-top:8px">Me connecter / Créer un compte</button>`
+        :`<div class="m">Connecté : <b>${esc(A.email||'')}</b><br>Tes jeux sont sauvegardés en ligne.</div><button class="btn s" id="acout" style="width:100%;margin-top:8px">Me déconnecter</button>`)+`</div>`}
+    if(CAN)return `<div class="box" style="margin:12px 0 4px"><h3 style="margin-top:0">🔑 Code d’invitation des amis</h3><div class="m">Les amis le tapent pour créer un compte dans la version famille. Écris-le comme tu veux : majuscules, accents et espaces sont ignorés.</div><input id="invc" placeholder="Code d’invitation" autocomplete="off" style="width:100%;box-sizing:border-box;margin-top:8px"><button class="btn s" id="invs" style="width:100%;margin-top:8px">Enregistrer le code</button><div class="m" id="invm"></div></div>`;
+    return ''};
   const _xB=xBind;
   xBind=function(){
     _xB();
@@ -2960,6 +2976,13 @@ init();
       try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);ms('✓ Message copié, colle-le dans un SMS ou WhatsApp.')}}catch(e){}};
     const st=document.getElementById('xlst');if(st)st.onclick=async()=>{if(st.dataset.ok!='1'){st.dataset.ok='1';st.textContent='Sûr ? Appuie à nouveau pour arrêter';return}
       try{const sh=await SH();await sh.stop(S.share.code);delete S.share;SIG='';await save();rr()}catch(e){ms('⚠️ '+(e.message||'Échec.'))}};
+    const ai=document.getElementById('acin');if(ai)ai.onclick=()=>ludoAcct.login();
+    const ao=document.getElementById('acout');if(ao)ao.onclick=()=>{if(ao.dataset.ok!='1'){ao.dataset.ok='1';ao.textContent='Sûr ? Appuie à nouveau pour te déconnecter';return}ludoAcct.logout()};
+    const iv=document.getElementById('invs');if(iv){const m2=document.getElementById('invm'),ic=document.getElementById('invc');
+      SH().then(sh=>sh&&sh.getInvite().then(v=>{if(v)m2.textContent='Code actuel enregistré (non affiché).'}).catch(()=>{}));
+      iv.onclick=async()=>{const v=String(ic.value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+        if(v.length<8){m2.textContent='⚠️ Code trop court (8 caractères minimum).';return}
+        try{const sh=await SH();await sh.setInvite(v);ic.value='';m2.textContent='✓ Code enregistré.'}catch(e){m2.textContent='⚠️ '+(e.message||'Échec.')}}}
     const im=document.getElementById('xim');if(im){const orig=im.onclick;im.onclick=async()=>{const v=document.getElementById('xin').value;
       if(isLive(v)){try{ms('Recherche…');const t=await liveAdd(v);ms(t);document.getElementById('xin').value=''}catch(e){ms('⚠️ '+(e.message||'Code illisible.'))}}else orig()}}
   };

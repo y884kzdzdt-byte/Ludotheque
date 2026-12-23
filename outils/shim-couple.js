@@ -16,15 +16,7 @@
       if(document.body)show();else document.addEventListener('DOMContentLoaded',show);return}
     let app,auth,fs;try{app=firebase.apps&&firebase.apps.length?firebase.app():firebase.initializeApp(CFG);auth=firebase.auth();fs=firebase.firestore();fs.settings({ignoreUndefinedProperties:true})}catch(e){console.error(e);res(null);return}
     window.ludoLogout=()=>auth.signOut().then(()=>location.reload());
-    const known=new Set(),mem={};
-    const getCov=async h=>{if(mem[h])return mem[h];
-      try{const s=await fs.doc('covers/'+h).get();if(s.exists){return mem[h]=s.data().d}}catch(e){console.error(e)}return''};
-    const seen=()=>{try{(S.games||[]).forEach(g=>{if(typeof g.img=='string'&&g.img.startsWith('data:')){const h=hash(g.img);mem[h]=g.img;known.add(h)}})}catch(e){}};
-    const hydrate=async d=>{if(!d||!Array.isArray(d.games))return d;seen();await Promise.all(d.games.map(async g=>{if(typeof g.img=='string'&&g.img.startsWith('cov:')){const h=g.img.slice(4);known.add(h);g.img=await getCov(h)}}));return d};
-    const dehydrate=async d=>{const ps=[];(d.games||[]).forEach(g=>{if(typeof g.img=='string'&&g.img.startsWith('data:')){const h=hash(g.img);mem[h]=g.img;if(!known.has(h)){known.add(h);ps.push(fs.doc('covers/'+h).set({d:g.img}).catch(e=>{known.delete(h);throw e}))}g.img='cov:'+h}});await Promise.all(ps);return d};
-    const db={doc:p=>{const r=fs.doc(p.replace(/^app\//,'couple/'));return{
-      set:async o=>{await dehydrate(o);await r.set(o)},
-      onSnapshot:(cb,err)=>r.onSnapshot(async s=>{if(!s.exists){cb({exists:false,data:()=>null});return}const d=await hydrate(JSON.parse(JSON.stringify(s.data())));cb({exists:true,data:()=>d})},err||(()=>{}))}}};
+    const db=mkDb(fs,'couple/state','covers');
     db.share=mkShare(fs,true);
     let first=true;
     auth.onAuthStateChanged(u=>{
