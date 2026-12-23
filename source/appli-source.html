@@ -387,7 +387,7 @@ async function init(){
       claude.use('assets').then(a=>{AS=a}).catch(()=>{});
       db=await claude.use('db'); if(!db)return;
       ref=db.doc('app/state');
-      ref.onSnapshot(s=>{ if(s.exists){if(SAVING>0||Date.now()-LASTSAVE<4000)return;const d=JSON.parse(JSON.stringify(s.data())),oldG=new Map((S.games||[]).map(x=>[x.id,x]));S={games:d.games||[],players:d.players||[],bg:d.bg||{},rec:d.rec||{},fams:d.fams,soiree:d.soiree,wood:d.wood,homeName:d.homeName,sr:d.sr,spins:d.spins,retro:d.retro,decor:d.decor,room:d.room,ru:d.ru,ruA:d.ruA,dev:d.dev,rc:d.rc,born:d.born,calm:d.calm,mute:d.mute,thOff:d.thOff,defSort:d.defSort,cat:d.cat,ball:d.ball,hedge:d.hedge,snm:d.snm,tre:d.tre,bal:d.bal,gl:d.gl,bsort:d.bsort,dust:d.dust,eggs:d.eggs,hunt:d.hunt,jackpot:d.jackpot,crit:d.crit,lib:d.lib,sqd:d.sqd,die:d.die,bd:d.bd,pi:d.pi,free:d.free,konami:d.konami,noct:d.noct,cup:d.cup,sante:d.sante,art:d.art,crit20:d.crit20,fail1:d.fail1,plk:d.plk,plkS:d.plkS,xmig:d.xmig,qs:d.qs,sher:d.sher,xname:d.xname};S.games=S.games.map(n=>{const o=oldG.get(n.id);if(!o)return n;Object.keys(o).forEach(k=>{if(!(k in n))delete o[k]});Object.assign(o,n);return o});if(seedFams())save();render()}
+      ref.onSnapshot(s=>{ if(s.exists){if(SAVING>0||Date.now()-LASTSAVE<4000)return;const d=JSON.parse(JSON.stringify(s.data())),oldG=new Map((S.games||[]).map(x=>[x.id,x]));S={games:d.games||[],players:d.players||[],bg:d.bg||{},rec:d.rec||{},fams:d.fams,soiree:d.soiree,wood:d.wood,homeName:d.homeName,sr:d.sr,spins:d.spins,retro:d.retro,decor:d.decor,room:d.room,ru:d.ru,ruA:d.ruA,dev:d.dev,rc:d.rc,born:d.born,calm:d.calm,mute:d.mute,thOff:d.thOff,defSort:d.defSort,cat:d.cat,ball:d.ball,hedge:d.hedge,snm:d.snm,tre:d.tre,bal:d.bal,gl:d.gl,bsort:d.bsort,dust:d.dust,eggs:d.eggs,hunt:d.hunt,jackpot:d.jackpot,crit:d.crit,lib:d.lib,sqd:d.sqd,die:d.die,bd:d.bd,pi:d.pi,free:d.free,konami:d.konami,noct:d.noct,cup:d.cup,sante:d.sante,art:d.art,crit20:d.crit20,fail1:d.fail1,plk:d.plk,plkS:d.plkS,xmig:d.xmig,qs:d.qs,sher:d.sher,sett:d.sett,xname:d.xname};S.games=S.games.map(n=>{const o=oldG.get(n.id);if(!o)return n;Object.keys(o).forEach(k=>{if(!(k in n))delete o[k]});Object.assign(o,n);return o});if(seedFams())save();render()}
         else if(S.games.length||S.players.length){ref.set(JSON.parse(JSON.stringify(S)))} },()=>{});
     })(),new Promise(r=>setTimeout(r,10000))]);
   }catch(e){}
@@ -455,7 +455,9 @@ $('dir').onclick=()=>{asc=!asc;$('dir').textContent=asc?'↑':'↓';render()};
 $('list').onclick=e=>{const g=e.target.closest('[data-id],[data-sg]');if(g)g.dataset.sg?seriesSheet(g.dataset.sg):fiche(g.dataset.id)};
 $('add').onclick=()=>form();
 let RZ;addEventListener('resize',()=>{clearTimeout(RZ);RZ=setTimeout(render,150)});
-$('mname').onclick=e=>{if(e.target.closest&&e.target.closest('.emb'))return;WO={};woodSheet()};$('cprev').onclick=()=>go(-1);$('cnext').onclick=()=>go(1);
+$('mname').onclick=e=>{if(e.target.closest&&e.target.closest('.emb'))return;WO={};woodSheet();
+  if(!S.sett){S.sett=1;(S.bg=S.bg||{}).plaque=new Date().toISOString().slice(0,10);save();
+    setTimeout(()=>{try{fxConfetti(160)}catch(x){}toast('<div style="width:min(78vw,300px)">🕵️ <b>Bravo Sherlock !</b><br>Tu as trouvé les réglages… même s’ils n’étaient pas vraiment cachés. 😏<br><span style="opacity:.85">🏅 Nouveau badge : 🏷️ Quelle jolie plaque</span></div>',false)},350)}};$('cprev').onclick=()=>go(-1);$('cnext').onclick=()=>go(1);
 {let tx=0,ty=0;[$('cab'),$('carou')].forEach(el=>{el.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});el.addEventListener('touchend',e=>{if(tab!='friend'&&tab!='trade')return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)go(dx<0?1:-1)},{passive:true})})}
 $('tgb').onclick=tagSheet;
 function fSheet(title,note,opts,cur,set){
@@ -568,6 +570,7 @@ function qTry(){
   setTimeout(()=>{badgeCheck();save();render()},5200);woodSheet()}
 document.addEventListener('click',e=>{const q=e.target.closest&&e.target.closest('.qc');if(q)qFound(+q.dataset.q)});
 const BADGES=[
+ ['plaque','🏷️','Quelle jolie plaque','Tu as trouvé les réglages de l’application',m=>[S.sett?1:0,1]],
  ['first','🎲','Première partie','Enregistrer une première partie',m=>[m.np,1]],
  ['p10','🃏','Habitués','10 parties jouées',m=>[m.np,10],0,'b'],
  ['p50','🎯','Accros','50 parties jouées',m=>[m.np,50],0,'s'],
