@@ -1364,10 +1364,11 @@ function serExtBox(info){
 }
 function pickList(title,all,sel0,done,fams){
   let sel=[...sel0];
-  open2(`<h2>${title}</h2><div class="chips">${all.map(t=>`<button class="chip ${sel.includes(t)?'sel':''}" data-pv="${esc(t)}">${esc(t)}</button>`).join('')||'<span class="m">Rien à choisir pour le moment.</span>'}</div>${fams&&fams.length?`<div class="m">Ajouter une famille entière :</div><div class="chips">${fams.map((f,i)=>`<button class="chip" data-pf="${i}">＋ ${esc(f.name)}</button>`).join('')}</div>`:''}<button class="btn" id="pok" style="width:100%">OK</button>`);
-  const box=$('sh2'),mark=()=>box.querySelectorAll('[data-pv]').forEach(x=>x.classList.toggle('sel',sel.includes(x.dataset.pv)));
+  open2(`<h2>${title}</h2><div class="chips">${all.map(t=>`<button class="chip ${sel.includes(t)?'sel':''}" data-pv="${esc(t)}">${esc(t)}</button>`).join('')||'<span class="m">Rien à choisir pour le moment.</span>'}</div>${fams&&fams.length?`<div class="dsep"><span>Familles</span></div><div class="chips">${fams.map((f,i)=>`<button class="chip" data-pf="${i}">＋ ${esc(f.name)}</button>`).join('')}</div>`:''}<button class="btn" id="pok" style="width:100%">OK</button>`);
+  const box=$('sh2'),fm=f=>f.m.filter(n=>all.includes(n)),full=f=>fm(f).length>0&&fm(f).every(n=>sel.includes(n)),
+    mark=()=>{box.querySelectorAll('[data-pv]').forEach(x=>x.classList.toggle('sel',sel.includes(x.dataset.pv)));box.querySelectorAll('[data-pf]').forEach(b=>{const f=fams[+b.dataset.pf],on=full(f);b.classList.toggle('on',on);b.textContent=(on?'－ ':'＋ ')+f.name})};
   box.querySelectorAll('[data-pv]').forEach(b=>b.onclick=()=>{const t=b.dataset.pv;sel=sel.includes(t)?sel.filter(x=>x!=t):[...sel,t];mark()});
-  box.querySelectorAll('[data-pf]').forEach(b=>b.onclick=()=>{fams[+b.dataset.pf].m.forEach(n=>{if(all.includes(n)&&!sel.includes(n))sel.push(n)});mark()});
+  box.querySelectorAll('[data-pf]').forEach(b=>b.onclick=()=>{const f=fams[+b.dataset.pf],m=fm(f);if(full(f))sel=sel.filter(n=>!m.includes(n));else m.forEach(n=>{if(!sel.includes(n))sel.push(n)});mark()});mark();
   $('pok').onclick=()=>{close2();done(sel)};
 }
 const TREE=(()=>{
@@ -2968,7 +2969,8 @@ function pull(upd){
   setTimeout(()=>{
     spinning=false;TQ.prev=w;if(JK){S.jackpot=1;fxConfetti(160)}save();reel.classList.remove('spin');
     if(!$('res'))return;
-    $('res').innerHTML=`<div class="box top"><div class="m">👥 ${w.min}${maxP(w)!=w.min?'–'+maxP(w):''} joueurs · ⏱ ${w.dur} min</div><div class="m" style="margin:2px 0 8px">${why(w)}</div><div class="row"><button class="btn s" id="rf">Fiche</button><button class="btn" id="rp">On y joue !</button></div><div class="m" style="text-align:center">Pas convaincus ? Retire la manette 😉</div></div>`;
+    $('res').innerHTML=`<div class="box top"><div class="m">👥 ${w.min}${maxP(w)!=w.min?'–'+maxP(w):''} joueurs · ⏱ ${w.dur} min</div><div class="m" style="margin:2px 0 8px">${why(w)}</div><div class="row"><button class="btn s" id="rf">Fiche</button><button class="btn" id="rp">On y joue !</button></div><div class="chips" style="justify-content:center"><button class="chip dsh" id="rw">🎯 Qui commence ?</button></div><div class="m" id="rwr" style="text-align:center;font-size:16px;min-height:1.2em"></div><div class="m" style="text-align:center">Pas convaincus ? Retire la manette 😉</div></div>`;
+    $('rw').onclick=()=>{const c=TQ.pl,r=$('rwr'),b=$('rw');if(!c.length){r.textContent='Choisis d’abord les joueurs dans les réglages 👥';return}b.disabled=true;let k=0;const t=setInterval(()=>{r.textContent='🎲 '+c[k++%c.length]},90);setTimeout(()=>{clearInterval(t);if(!$('rwr'))return;r.innerHTML='👉 <b>'+esc(c[Math.floor(Math.random()*c.length)])+'</b> commence !';b.disabled=false},2200)};
     $('rf').onclick=()=>fiche(w.id);$('rp').onclick=()=>{partie(w.id,TQ.pl.length?TQ.pl:null);shTop()};
   },5100);
 }
