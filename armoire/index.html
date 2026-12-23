@@ -2764,7 +2764,18 @@ function soireeSheet(){
   $('sv').onclick=()=>{S.soiree={d:$('sd').value||today,fam:$('sf').value};save();render();close()};
   $('sx').onclick=()=>{if(so.d){delete S.soiree;save();render()}close()};
 }
-const PEM=["🐱", "🐶", "🦊", "🐼", "🦁", "🐯", "🐸", "🦄", "🐙", "🐧", "🦉", "🐢", "🐝", "🦋", "🐺", "🐻", "🐰", "🐨", "🐵", "🦖", "🐬", "🦈", "🦅", "🐞", "🌟", "🔥", "⚡", "🌈", "🌙", "☀️", "🍀", "🌸", "🍄", "🍕", "🍩", "🍓", "🎲", "🎯", "🎮", "🎸", "🎨", "🚀", "⚽", "👑", "🧙", "🧚", "🦸", "🥷", "🤖", "👻", "🐉", "🧸", "🏰", "⚔️", "🛡️", "🔮", "💎", "❤️", "🍎", "🍋", "🍒", "🍇", "🍑", "🍍", "🍌", "🍰", "🍪", "🍦", "🦦", "🏆", "🃏", "🧩", "♟️", "🥐", "🎩", "🎓", "👒", "🍺", "👽"];
+const PEM=[
+  "🐱", "🐶", "🦊", "🐼", "🦁", "🐯", "🐸",
+  "🐻", "🐰", "🐨", "🐵", "🦦", "🐺", "🐢", "🐧",
+  "🦉", "🦅", "🐝", "🦋", "🐞", "🐙", "🐬", "🦈",
+  "🦖", "🦄", "🐉", "🧚", "👻", "🤖", "👽", "🧸",
+  "🌟", "🌸", "🍀", "☀️", "🌙", "🌈", "⚡", "🔥",
+  "🍎", "🍋", "🍒", "🍇", "🍑", "🍍", "🍌", "🍓",
+  "🍄", "🍕", "🍩", "🍰", "🍪", "🍦", "🥐", "🍺",
+  "🎲", "🎯", "🎮", "🧩", "♟️", "🃏", "🏆", "⚽",
+  "👑", "🎩", "🎓", "👒", "🧙", "🦸", "🥷", "🚀",
+  "🏰", "⚔️", "🛡️", "🔮", "💎", "❤️", "🎸", "🎨"
+];
 const pAv=(n,sz,fs)=>{const p=(S.pi||{})[n]||{};return `<span class="pav" style="width:${sz}px;height:${sz}px;font-size:${fs}px;background:${esc(p.c||'#6b5a3c')}">${p.e||esc((n||'?').trim().charAt(0).toUpperCase())}</span>`};
 const pTag=n=>{const p=(S.pi||{})[n]||{};return (p.c||p.e)?pAv(n,20,12)+' ':''};
 const pAge=n=>{const d=(S.bd||{})[n];if(!d)return null;const b=new Date(d),t=new Date();let a=t.getFullYear()-b.getFullYear();if(t.getMonth()<b.getMonth()||(t.getMonth()==b.getMonth()&&t.getDate()<b.getDate()))a--;return isNaN(a)||a<0?null:a};
