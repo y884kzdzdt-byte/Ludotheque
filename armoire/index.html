@@ -2639,11 +2639,9 @@ function form(id,def){
   <label>Série / gamme (facultatif)</label><input id="fse" list="sel" value="${esc(g.series||'')}" placeholder="ex. Dice Throne"><datalist id="sel">${seriesNames().map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
   <label>Date d’ajout à la bibliothèque</label><input type="date" id="fda" value="${g.added||(id?'':new Date().toISOString().slice(0,10))}">
   <label>Notes</label><textarea id="fo" rows="3">${esc(g.note)}</textarea>
-  <div class="row"><button class="btn s" id="cx">Annuler</button><button class="btn" id="ok">Enregistrer</button></div>
-  <div class="row"><button class="btn s" id="pl">👥 Gérer les joueurs</button></div>`);
+  <div class="row"><button class="btn s cRd" id="cx">Annuler</button><button class="btn cGr" id="ok">Enregistrer</button></div>`);
   $('cx').onclick=()=>{if(id){fiche(id);shTop()}else close()};
   $('ai').onclick=librarian;$('fs').onchange=()=>{const v=$('fs').value;$('fpw').style.display=v=='sale'?'block':'none';$('faw').style.display=v=='friend'?'block':'none'};if($('fx')){$('fx').onchange=()=>{if($('fx').checked)$('fxs').checked=false;$('fxsm').style.display='none';$('fxo').style.display=$('fx').checked?'':'none'};$('fxs').onchange=()=>{if($('fxs').checked){$('fx').checked=false;$('fxo').style.display='none'}$('fxsm').style.display=$('fxs').checked?'':'none'}};document.querySelectorAll('[data-fam]').forEach(b=>b.onclick=()=>{$('fat').value=b.dataset.fam});
-  $('pl').onclick=joueurs;
   showFT=()=>{const v=$('ftg').value.split(',').map(t=>t.trim()).filter(Boolean);$('ftsel').innerHTML=v.map(t=>`<button class="chip sel" data-x="${esc(t)}">${esc(t)} ✕</button>`).join('');$('ftb').textContent='🏷️ '+(v.length?'Modifier les tags ('+v.length+')':'Choisir les tags');$('ftsel').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{$('ftg').value=v.filter(x=>x!=b.dataset.x).join(', ');showFT()})};
   showFT();$('ftb').onclick=tagPick;
   $('ok').onclick=()=>{const n=$('fn').value.trim();if(!n)return;
