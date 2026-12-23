@@ -2963,7 +2963,7 @@ init();
       return `<div class="box" style="margin:12px 0 4px"><h3 style="margin-top:0">👤 Compte</h3>`+(A.guest?
         `<div class="m">Tu utilises l’appli <b>sans compte</b> : tes jeux restent dans ce navigateur. Avec un compte, ils sont sauvegardés en ligne et tu les retrouves sur tous tes appareils.<br><br><b>Si le compte contient déjà des jeux</b>, ils remplaceront ceux de ce navigateur : pense à exporter d’abord (💾 Données).</div><button class="btn" id="acin" style="width:100%;margin-top:8px">Me connecter / Créer un compte</button>`
         :`<div class="m">Connecté : <b>${esc(A.email||'')}</b><br>Tes jeux sont sauvegardés en ligne.</div><button class="btn s" id="acout" style="width:100%;margin-top:8px">Me déconnecter</button>`)+`</div>`}
-    if(CAN)return `<div class="box" style="margin:12px 0 4px"><h3 style="margin-top:0">🔑 Code d’invitation des amis</h3><div class="m">Les amis le tapent pour créer un compte dans la version famille. Écris-le comme tu veux : majuscules, accents et espaces sont ignorés.</div><input id="invc" placeholder="Code d’invitation" autocomplete="off" style="width:100%;box-sizing:border-box;margin-top:8px"><button class="btn s" id="invs" style="width:100%;margin-top:8px">Enregistrer le code</button><div class="m" id="invm"></div></div>`;
+    if(CAN)return `<div class="box" style="margin:12px 0 4px"><h3 style="margin-top:0">🔑 Code d’invitation des amis</h3><div class="m">Les amis le tapent pour créer un compte dans la version famille. Écris-le comme tu veux : majuscules, accents et espaces sont ignorés.</div><input id="invc" placeholder="Code d’invitation" autocomplete="off" style="width:100%;box-sizing:border-box;margin-top:8px"><button class="btn s" id="invcp" style="width:100%;margin-top:8px">Copier le code</button><button class="btn s" id="invs" style="width:100%;margin-top:8px">Enregistrer le code</button><div class="m" id="invm"></div></div>`;
     return ''};
   const _xB=xBind;
   xBind=function(){
@@ -2979,10 +2979,11 @@ init();
     const ai=document.getElementById('acin');if(ai)ai.onclick=()=>ludoAcct.login();
     const ao=document.getElementById('acout');if(ao)ao.onclick=()=>{if(ao.dataset.ok!='1'){ao.dataset.ok='1';ao.textContent='Sûr ? Appuie à nouveau pour te déconnecter';return}ludoAcct.logout()};
     const iv=document.getElementById('invs');if(iv){const m2=document.getElementById('invm'),ic=document.getElementById('invc');
-      SH().then(sh=>sh&&sh.getInvite().then(v=>{if(v)m2.textContent='Code actuel enregistré (non affiché).'}).catch(()=>{}));
+      SH().then(sh=>sh&&sh.getInvite().then(v=>{if(v){ic.value=v;m2.textContent='Code actuel affiché ci-dessus. Tu peux le copier ou le remplacer.'}}).catch(()=>{}));
+      const cb=document.getElementById('invcp');if(cb)cb.onclick=async()=>{try{await navigator.clipboard.writeText(ic.value);m2.textContent='✓ Code copié.'}catch(e){ic.select();m2.textContent='Sélectionne le texte et copie-le.'}};
       iv.onclick=async()=>{const v=String(ic.value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
         if(v.length<8){m2.textContent='⚠️ Code trop court (8 caractères minimum).';return}
-        try{const sh=await SH();await sh.setInvite(v);ic.value='';m2.textContent='✓ Code enregistré.'}catch(e){m2.textContent='⚠️ '+(e.message||'Échec.')}}}
+        try{const sh=await SH();await sh.setInvite(v);ic.value=v;m2.textContent='✓ Code enregistré.'}catch(e){m2.textContent='⚠️ '+(e.message||'Échec.')}}}
     const im=document.getElementById('xim');if(im){const orig=im.onclick;im.onclick=async()=>{const v=document.getElementById('xin').value;
       if(isLive(v)){try{ms('Recherche…');const t=await liveAdd(v);ms(t);document.getElementById('xin').value=''}catch(e){ms('⚠️ '+(e.message||'Code illisible.'))}}else orig()}}
   };
