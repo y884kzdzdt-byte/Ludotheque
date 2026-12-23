@@ -484,7 +484,7 @@ body.calm #cname[data-pl=orichalque],body.calm #mname[data-pl=orichalque]{animat
 <script>
 const TABS=[['own','Nos jeux'],['sale','À vendre'],['wish','Souhaits'],['friend','Chez des amis']];
 const TABD=[['own','Mon armoire','JEU'],['stats','Stats','EN CHIFFRES'],['trade','Achat / Vente','JEU'],['friend','Chez des amis','JEU'],['ext','Extensions disponibles','À TROUVER']];
-let TI=0,FP=0,FAG=0,FD=0,FW=false,FL=false,showFT=null,FI=0,S={games:[],players:[]},tab='own',asc=true,db=null,ref=null,ready=false,FT=[],PG=0,PK='',AS=null,TQ={pl:[],n:2,t:999,tg:[],m:'rand',o:0,L:[],out:0};
+let FCNT=null,TI=0,FP=0,FAG=0,FD=0,FW=false,FL=false,showFT=null,FI=0,S={games:[],players:[]},tab='own',asc=true,db=null,ref=null,ready=false,FT=[],PG=0,PK='',AS=null,TQ={pl:[],n:2,t:999,tg:[],m:'rand',o:0,L:[],out:0};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9);
@@ -523,10 +523,11 @@ function render(){
   $('tagbar').innerHTML=FT.map(t=>`<button class="chip sel" data-tg="${esc(t)}">${esc(t)} ✕</button>`).join('');
   $('tgb').textContent='🏷️'+(FT.length?' '+FT.length:'');$('tgb').style.display=tl.length?'':'none';
   const dcut=(()=>{const d=new Date();d.setMonth(d.getMonth()-(S.dust||3));return d.toISOString().slice(0,10)})();
-  const FFA=!!(FP||FAG||FD||FW||FL),FF=g=>(!FP||(g.min<=FP&&FP<=maxP(g)))&&(!FAG||!g.age||g.age<=FAG)&&(!FD||g.dur<=FD)&&(!FL||(g.loan&&!g._ext))&&(!FW||g._ext||(g.plays&&(g.plays.length?last(g)<dcut:(g.added||'0000')<dcut)));
+  const FFA=!!(FP||FAG||FD||FW||FL),FFx=(fp,fag,fd)=>g=>(!fp||(g.min<=fp&&fp<=maxP(g)))&&(!fag||!g.age||g.age<=fag)&&(!fd||g.dur<=fd)&&(!FL||(g.loan&&!g._ext))&&(!FW||g._ext||(g.plays&&(g.plays.length?last(g)<dcut:(g.added||'0000')<dcut))),FF=FFx(FP,FAG,FD);
   $('fpl').textContent='👥'+(FP?' '+FP:'')+(FAG?' · '+FAG+' ans':'');$('fdu').textContent='⏱'+(FD?' ≤ '+fmtM(FD):'');$('fpl').classList.toggle('on',!!(FP||FAG));$('fdu').classList.toggle('on',!!FD);$('fdu0').classList.toggle('on',FW);$('fdu0').setAttribute('aria-pressed',FW);$('tgb').classList.toggle('on',FT.length>0);$('fln').classList.toggle('on',FL);$('fln').setAttribute('aria-pressed',FL);$('frz').disabled=!(FFA||FT.length||q);
   $('fdu0').innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9L4.9 19.1"/><path d="M12 6.5l4.2 1.8 1.8 3.7-1.8 3.7L12 17.5 7.8 15.7 6 12l1.8-3.7z"/><path d="M12 3.5l5.5 2.3 2.7 6.2-2.7 6.2L12 20.5l-5.5-2.3L3.8 12l2.7-6.2z"/></svg>';
   let L=(tab=='friend'?(()=>{const G3=fGroups();return FI>=G3.length?[]:G3[Math.min(FI,G3.length-1)].games})():S.games.filter(inTab)).filter(g=>g.name.toLowerCase().includes(q)&&FT.every(t=>(g.tags||[]).includes(t))&&FF(g));
+  FCNT=(fp,fag,fd)=>{const F2=FFx(fp,fag,fd),ok=x=>x.name.toLowerCase().includes(q)&&FT.every(t=>(x.tags||[]).includes(t))&&F2(x);let B=(tab=='friend'?(()=>{const G3=fGroups();return FI>=G3.length?[]:G3[Math.min(FI,G3.length-1)].games})():S.games.filter(inTab)).filter(ok);if(tab=='ext'||(tab=='trade'&&TI==1))B=B.concat(wishExts(tab=='trade').filter(ok));return B.length};
   if(tab=='ext'||(tab=='trade'&&TI==1))L=L.concat(wishExts(tab=='trade').filter(x=>x.name.toLowerCase().includes(q)&&FT.every(t=>(x.tags||[]).includes(t))&&FF(x)));
   {const grp={};L=L.filter(g=>{if(!g.series||g._ext||(tab=='ext'&&g.xb))return true;(grp[skey(g.series)]=grp[skey(g.series)]||[]).push(g);return false});Object.entries(grp).forEach(([k,gs])=>L.push(grpItem(k,gs)))}
   L.sort((a,b)=>{let x=kf(a),y=kf(b);return(x<y?-1:x>y?1:0)*(asc?1:-1)});
@@ -585,13 +586,14 @@ function fSheet(title,note,opts,cur,set){
 }
 function slSheet(o){
   const L=[o,...(o.s2?[o.s2]:[])],V=L.map(x=>x.get());
-  open(`<h2>${o.title}</h2><div class="m">${o.note}</div>${L.map((x,i)=>`${x.label?`<div class="m" style="margin-top:${i?14:4}px;text-align:center">${x.label}</div>`:''}<div class="slv" id="slv${i||''}" ${i?'style="margin-top:6px"':''}></div><div class="slw"><input type="range" id="slr${i||''}" class="slr" min="${x.min}" max="${x.max}" step="1" value="${V[i]}" aria-label="${x.label||o.title}"><div class="slt">${x.ticks.map(t=>`<span>${t}</span>`).join('')}</div></div>`).join('')}<div class="row"><button class="btn s" id="flc">Effacer</button><button class="btn" id="flk">Appliquer</button></div>`);
+  open(`<h2>${o.title}</h2><div class="m">${o.note}</div>${L.map((x,i)=>`${x.label?`<div class="m" style="margin-top:${i?14:4}px;text-align:center">${x.label}</div>`:''}<div class="slv" id="slv${i||''}" ${i?'style="margin-top:6px"':''}></div><div class="slw"><input type="range" id="slr${i||''}" class="slr" min="${x.min}" max="${x.max}" step="1" value="${V[i]}" aria-label="${x.label||o.title}"><div class="slt">${x.ticks.map(t=>`<span>${t}</span>`).join('')}</div></div>`).join('')}<div class="row"><button class="btn s" id="flc">Effacer</button><button class="btn" id="flk">Appliquer</button></div>${o.cnt?'<div class="m" id="slc" style="text-align:center;margin:12px 0 0;font-size:16px"></div>':''}`);
+  const cnt=()=>{if(!o.cnt||!FCNT||!$('slc'))return;const n=o.cnt(V);$('slc').innerHTML='🎲 <b style="color:var(--ac)">'+(n?n:'Aucun')+'</b> jeu'+(n>1?'x':'')+' affiché'+(n>1?'s':'')};
   L.forEach((x,i)=>{const r=$('slr'+(i||'')),show=()=>{r.style.setProperty('--p',((V[i]-x.min)/(x.max-x.min)*100)+'%');$('slv'+(i||'')).innerHTML=`<b${i?' style="font-size:40px"':''}>${x.val(V[i])}</b><small>${x.sub(V[i])}</small>`};
-    show();r.oninput=()=>{const n=+r.value;if(n!=V[i]){V[i]=n;show();try{navigator.vibrate&&navigator.vibrate(5)}catch(e){}}}});
+    show();cnt();r.oninput=()=>{const n=+r.value;if(n!=V[i]){V[i]=n;show();cnt();try{navigator.vibrate&&navigator.vibrate(5)}catch(e){}}}});
   $('flc').onclick=()=>{L.forEach(x=>x.set(0));close();render()};$('flk').onclick=()=>{L.forEach((x,i)=>x.set(V[i]));close();render()};
 }
-$('fpl').onclick=()=>slSheet({title:'👥 Joueurs',note:'Seuls les jeux jouables avec ce nombre de joueurs, et adaptés au plus jeune, restent affichés. Les jeux sans âge renseigné restent toujours affichés.',label:'Nombre de joueurs',min:0,max:12,get:()=>FP,val:n=>n||'Tous',sub:n=>n?'joueur'+(n>1?'s':''):'les jeux',ticks:['Tous','3','6','9','12'],set:n=>{FP=n},s2:{label:'Âge du plus jeune joueur',min:0,max:18,get:()=>FAG,val:n=>n||'Tous',sub:n=>n?'ans':'les âges',ticks:['Tous','6','12','18'],set:n=>{FAG=n}}});
-$('fdu').onclick=()=>slSheet({title:'⏱ Durée d’une partie',note:'Seuls les jeux dont la partie dure au plus ce temps restent affichés.',min:0,max:12,get:()=>FD/15,val:n=>n?'≤ '+fmtM(n*15):'Toutes',sub:n=>n?'au maximum':'les durées',ticks:['Toutes','45 min','1 h 30','2 h 15','3 h'],set:n=>{FD=n*15}});
+$('fpl').onclick=()=>slSheet({title:'👥 Joueurs',note:'Seuls les jeux jouables avec ce nombre de joueurs, et adaptés au plus jeune, restent affichés. Les jeux sans âge renseigné restent toujours affichés.',label:'Nombre de joueurs',min:0,max:12,get:()=>FP,val:n=>n||'Tous',sub:n=>n?'joueur'+(n>1?'s':''):'les jeux',ticks:['Tous','3','6','9','12'],set:n=>{FP=n},cnt:V=>FCNT(V[0],V[1],FD),s2:{label:'Âge du plus jeune joueur',min:0,max:18,get:()=>FAG,val:n=>n||'Tous',sub:n=>n?'ans':'les âges',ticks:['Tous','6','12','18'],set:n=>{FAG=n}}});
+$('fdu').onclick=()=>slSheet({title:'⏱ Durée d’une partie',note:'Seuls les jeux dont la partie dure au plus ce temps restent affichés.',min:0,max:12,get:()=>FD/15,val:n=>n?'≤ '+fmtM(n*15):'Toutes',sub:n=>n?'au maximum':'les durées',ticks:['Toutes','45 min','1 h 30','2 h 15','3 h'],set:n=>{FD=n*15},cnt:V=>FCNT(FP,FAG,V[0]*15)});
 $('fdu0').onclick=()=>{FW=!FW;render()};
 $('fln').onclick=()=>{FL=!FL;render()};
 $('frz').onclick=()=>{FP=0;FAG=0;FD=0;FW=false;FL=false;FT=[];$('q').value='';render()};
