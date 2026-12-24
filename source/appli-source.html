@@ -2502,15 +2502,15 @@ const DIAL='data:image/webp;base64,UklGRsQFAQBXRUJQVlA4WAoAAAAQAAAALwIAnwEAQUxQS
 const charsOf=g=>{const o=[];[...(g.chl||[]),...g.plays.flatMap(p=>Object.values(p.c||{}))].forEach(c=>{if(c&&!o.some(x=>tkey(x)==tkey(c)))o.push(c)});return o};
 const lastChar=(g,n)=>{const ps=[...g.plays].filter(p=>p.c&&p.c[n]).sort((a,b)=>(a.d||'')<(b.d||'')?1:-1);return ps[0]?ps[0].c[n]:''};
 function charStats(g){const bc={},bp={};g.plays.forEach(p=>Object.entries(p.c||{}).forEach(([pl,c])=>{if(!c)return;const win=WN(p).includes(pl),a=bc[c]||(bc[c]={n:0,w:0});a.n++;if(win)a.w++;const o=bp[pl]||(bp[pl]={}),b=o[c]||(o[c]={n:0,w:0});b.n++;if(win)b.w++}));return{bc,bp}}
-function partie(id,pre,eid){
-  const g=G(id),ed=eid?g.plays.find(p=>p.i==eid):null,today=new Date().toISOString().slice(0,10),def=ed?(ed.p||[]):(pre||[...homeP(),...(famOf(g)?famOf(g).m:[])]),cv=Object.assign({},ed&&ed.c||{});
+function partie(id,pre,eid,pc){
+  const g=G(id),ed=eid?g.plays.find(p=>p.i==eid):null,today=new Date().toISOString().slice(0,10),def=ed?(ed.p||[]):(pre||[...homeP(),...(famOf(g)?famOf(g).m:[])]),cv=Object.assign({},ed&&ed.c||{},pc||{});
   open(`<h2>${ed?'Modifier la partie':'Nouvelle partie'}</h2><div class="m">${esc(g.name)}</div>
   <div class="row" style="gap:10px;align-items:flex-end"><div style="flex:1.3;min-width:0"><label>Date</label><input type="date" id="pd" value="${ed?ed.d:today}"></div><div style="flex:1;min-width:0"><label>Durée (min)</label><input id="pm" type="number" min="1" placeholder="facultatif" value="${ed&&ed.m?ed.m:''}"></div></div>
   <label>Qui a joué ?</label><div class="ck" id="pp">${PL().map(n=>`<label class="pk${def.includes(n)?' on':''}"><input type="checkbox" value="${esc(n)}" ${def.includes(n)?'checked':''}>${pAv(n,36,20)}${esc(n)}</label>`).join('')}</div>
   ${FAMS().length?`<div class="dsep"><span>Familles</span></div><div class="chips">${FAMS().map(f=>`<button class="chip" data-f="${f.id}">＋ ${esc(f.name)}</button>`).join('')}</div>`:''}
   <div class="dsep"><span></span></div><div class="chips"><button class="chip dsh" id="pnb">＋ Nouveau joueur</button><button class="chip dsh" id="who">🎯 Qui commence ?</button></div>
   <div class="row" id="pnr" style="display:none"><input id="pn" placeholder="Prénom du nouveau joueur"><button class="btn s" id="pa" style="flex:none">Ajouter</button></div><div class="m" id="whor" style="text-align:center;font-size:16px"></div>
-  ${g.hc?`<datalist id="chdl">${charsOf(g).map(c=>`<option value="${esc(c)}">`).join('')}</datalist><label>Personnages joués</label><div id="pcs"></div>`:''}
+  ${g.hc?`<datalist id="chdl">${charsOf(g).map(c=>`<option value="${esc(c)}">`).join('')}</datalist><label>Personnages joués</label><div id="pcs"></div><div class="row" style="gap:8px;align-items:center;margin-top:6px"><label style="flex:1;margin:0;display:flex;gap:6px;align-items:center;color:var(--tx);font-size:14px"><input type="checkbox" id="pcf" checked style="width:auto">Favoriser les moins joués</label><button class="btn s" id="pcr" style="flex:none">🎭 Tirer au hasard</button></div>`:''}
   <label>Gagnant</label>
   <div class="dl" id="dl" tabindex="0" role="slider" aria-label="Mode de victoire : solo, coopératif ou équipe" aria-valuemin="-1" aria-valuemax="1"><img src="${DIAL}" alt=""><svg viewBox="0 0 560 416" aria-hidden="true"><defs><mask id="nm"><rect width="560" height="416" fill="#fff"/><circle cx="284" cy="284" r="33" fill="#000"/></mask></defs><g mask="url(#nm)"><g id="nd"><polygon points="284,86 261,140 276,134 270,270 298,270 292,134 307,140" fill="#3d352c" stroke="#1d1813" stroke-width="2" stroke-linejoin="round"/><polygon points="284,98 273,138 279,134 280,268 285,268 285,120" fill="#8c7f6b" opacity=".75"/></g></g></svg></div>
   <div class="m" id="wcap" aria-live="polite" style="text-align:center;margin:6px 0 10px;font-size:15px;color:#e6c978"></div><div class="ck" id="wp"></div>
@@ -2534,6 +2534,7 @@ function partie(id,pre,eid){
     dl.onkeydown=e=>{const o=['solo','coop','team'],i=o.indexOf(WM);if(e.key=='ArrowLeft'&&i>0){setM(o[i-1]);e.preventDefault()}if(e.key=='ArrowRight'&&i<2){setM(o[i+1]);e.preventDefault()}}}
   const sync=()=>{const c=checked();drawC();drawW();document.querySelectorAll('#pp label').forEach(l=>l.classList.toggle('on',l.querySelector('input').checked));FAMS().forEach(f=>{const b=document.querySelector('[data-f="'+f.id+'"]');if(!b)return;const full=famFull(f,c);b.classList.toggle('on',full);b.textContent=(full?'－ ':'＋ ')+f.name})};
   sync();
+  if(g.hc)$('pcr').onclick=()=>{const c=checked();if(!c.length||!charsOf(g).length)return;const ch=charDraw(g,c,0,$('pcf').checked);c.forEach((n,i)=>cv[n]=ch[i]);drawC()};
   $('pp').onchange=sync;if(g.hc)$('pcs').oninput=e=>{const t=e.target.dataset.cp;if(t!==undefined)cv[t]=e.target.value};
   $('who').onclick=()=>{const c=checked();if(!c.length)return;const r=$('whor'),b=$('who');b.disabled=true;let k=0;const t=setInterval(()=>{r.textContent='🎲 '+c[k++%c.length]},90);setTimeout(()=>{clearInterval(t);r.innerHTML='👉 <b>'+esc(c[Math.floor(Math.random()*c.length)])+'</b> commence !';b.disabled=false},2200)};
   document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{const f=FAMS().find(x=>x.id==b.dataset.f),full=famFull(f,checked());document.querySelectorAll('#pp input').forEach(i=>{if(f.m.includes(i.value))i.checked=!full});sync()});
@@ -2813,9 +2814,21 @@ function pool(){
   const ages=(TQ.pl||[]).map(pAge).filter(a=>a!=null);TQ.ma=ages.length?Math.min(...ages):0;
   const all=base.filter(g=>!TQ.ma||!g.age||g.age<=TQ.ma);TQ.young=base.length-all.length;
   TQ.out=all.filter(g=>g.loan).length;
-  let L=all.filter(g=>!g.loan);if(TQ.m=='new')L=L.filter(g=>!g.plays.length);
-  return L;
+  const L0=all.filter(g=>!g.loan),M=new Map(),L=[];
+  L0.forEach(g=>{if(!g.series){L.push(g);return}const k=skey(g.series);if(!M.has(k))M.set(k,[]);M.get(k).push(g)});
+  M.forEach((grp,k)=>{const al=S.games.filter(g=>g.st=='own'&&g.series&&skey(g.series)==k),rt={};
+    al.forEach(g=>Object.entries(g.rates||{}).forEach(([n,v])=>(rt[n]=rt[n]||[]).push(v)));
+    Object.keys(rt).forEach(n=>rt[n]=rt[n].reduce((a,b)=>a+b,0)/rt[n].length);
+    L.push({id:'s:'+k,name:grp[0].series,series:true,grp,plays:al.flatMap(g=>g.plays),rates:rt,tags:[...new Set(grp.flatMap(g=>g.tags||[]))],min:Math.min(...grp.map(g=>g.min)),max:Math.max(...grp.map(maxP)),dur:Math.min(...grp.map(g=>g.dur)),ext:[]})});
+  return TQ.m=='new'?L.filter(g=>!g.plays.length):L;
 }
+function charDraw(g,names,n,favor,excl){
+  const L=charsOf(g),st=charStats(g),use=(src,c)=>Object.entries(src||{}).filter(([k])=>tkey(k)==tkey(c)).reduce((a,[,v])=>a+v.n,0),
+    slots=names&&names.length?names:Array.from({length:n},()=>null),used=[...(excl||[])],out=[];
+  slots.forEach(nm=>{let cand=L.filter(c=>!used.some(x=>tkey(x)==tkey(c)));if(!cand.length){used.length=0;cand=L.slice()}if(!cand.length){out.push('');return}
+    const w=cand.map(c=>favor?1/Math.pow(1+use(nm?st.bp[nm]:st.bc,c),2):1);let r=Math.random()*w.reduce((a,b)=>a+b,0),i=0;for(;i<cand.length;i++){r-=w[i];if(r<0)break}
+    i=Math.min(i,cand.length-1);used.push(cand[i]);out.push(cand[i])});
+  return out}
 function pick(L){
   if(TQ.m=='rand'||TQ.m=='new'||L.length<3)return L[Math.floor(Math.random()*L.length)];
   const sc=g=>(TQ.m=='old'?(last(g)?ago(g):500):(rate(g,TQ.pl)||3)*20)+Math.random()*5;
@@ -2835,7 +2848,7 @@ function tonight(){
   ${tg.length?`<label>Ambiance</label><div class="chips" id="tgsel"></div><button class="btn s" id="tgb2" style="width:100%">🏷️ Choisir les tags</button>`:''}
   <div class="m" id="pc" style="margin-top:8px"></div></details>`);
   $('sh').classList.add('slot');
-  const upd=()=>{const L=pool();$('pc').textContent=`${L.length} jeu${L.length>1?'x':''} possible${L.length>1?'s':''}`+(TQ.out?` · ${TQ.out} prêté${TQ.out>1?'s':''} exclu${TQ.out>1?'s':''}`:'')+(TQ.young?` · ${TQ.young} écarté${TQ.young>1?'s':''} (trop jeune : ${TQ.ma} ans)`:'')};
+  const upd=()=>{const L=pool();$('pc').textContent=`${L.length} choix possible${L.length>1?'s':''}`+(TQ.out?` · ${TQ.out} prêté${TQ.out>1?'s':''} exclu${TQ.out>1?'s':''}`:'')+(TQ.young?` · ${TQ.young} écarté${TQ.young>1?'s':''} (trop jeune : ${TQ.ma} ans)`:'')};
   const ch=()=>upd();
   $('dt').addEventListener('change',ch);$('dt').addEventListener('input',ch);upd();
   const drawP=()=>{const el=$('tpsel');if(!el)return;el.innerHTML=TQ.pl.map(n=>`<button class="chip sel" data-xp="${esc(n)}">${esc(n)} ✕</button>`).join('');$('tpb').textContent='👥 '+(TQ.pl.length?'Modifier les joueurs ('+TQ.pl.length+')':'Choisir les joueurs');el.querySelectorAll('[data-xp]').forEach(b=>b.onclick=()=>{TQ.pl=TQ.pl.filter(x=>x!=b.dataset.xp);if(TQ.pl.length)$('tn').value=TQ.pl.length;drawP();upd()})};
@@ -2866,9 +2879,21 @@ function pull(upd){
   setTimeout(()=>{
     spinning=false;TQ.prev=w;if(JK){S.jackpot=1;fxConfetti(160)}save();reel.classList.remove('spin');
     if(!$('res'))return;
-    $('res').innerHTML=`<div class="box top"><div class="m">👥 ${w.min}${maxP(w)!=w.min?'–'+maxP(w):''} joueurs · ⏱ ${w.dur} min</div><div class="m" style="margin:2px 0 8px">${why(w)}</div><div class="row"><button class="btn s" id="rf">Fiche</button><button class="btn" id="rp">On y joue !</button></div><div class="chips" style="justify-content:center"><button class="chip dsh" id="rw">🎯 Qui commence ?</button></div><div class="m" id="rwr" style="text-align:center;font-size:16px;min-height:1.2em"></div><div class="m" style="text-align:center">Pas convaincus ? Retire la manette 😉</div></div>`;
+    TQ.cr=null;
+    $('res').innerHTML=`<div class="box top"><div class="m">👥 ${w.min}${maxP(w)!=w.min?'–'+maxP(w):''} joueurs · ⏱ ${w.dur} min</div><div class="m" style="margin:2px 0 8px">${why(w)}</div>${w.grp?`<div class="m">Choisis la boîte :</div><div class="chips" id="rbx">${w.grp.map(g=>`<button class="chip" data-bx="${g.id}">${esc(g.name)}</button>`).join('')}</div>`:''}<div class="row"><button class="btn s" id="rf">Fiche</button><button class="btn" id="rp">On y joue !</button></div><div class="m" id="rbh" style="text-align:center"></div><div id="crw"></div><div class="chips" style="justify-content:center"><button class="chip dsh" id="rw">🎯 Qui commence ?</button></div><div class="m" id="rwr" style="text-align:center;font-size:16px;min-height:1.2em"></div><div class="m" style="text-align:center">Pas convaincus ? Retire la manette 😉</div></div>`;
+    let cur=w.grp?(w.grp.length==1?w.grp[0]:null):w;
+    const cw=()=>{const el=$('crw');if(!el)return;if(!cur||!cur.hc||charsOf(cur).length<2){el.innerHTML='';return}
+      const named=TQ.pl.length>0,cr=TQ.cr&&TQ.cr.gid==cur.id?TQ.cr:null;
+      el.innerHTML=`<div class="dsep"><span>Personnages</span></div><div class="row" style="gap:8px;align-items:center">${named?`<select id="crm" style="flex:1"><option value="n">Un par joueur nommé</option><option value="a" ${cr&&!cr.names?'selected':''}>Un par place à la table (${TQ.n})</option></select>`:`<span class="m" style="flex:1">Un par place à la table (${TQ.n})</span>`}</div><label style="display:flex;gap:8px;align-items:center;margin:6px 0;color:var(--tx);font-size:14px"><input type="checkbox" id="crf" ${!cr||cr.favor?'checked':''} style="width:auto">Favoriser les moins joués</label><button class="btn s" id="crb" style="width:100%">🎭 ${cr?'Tirer à nouveau':'Tirer les personnages'}</button>${cr?`<div class="bw-list">${cr.ch.map((c,i)=>`<div class="bw"><span style="flex:1">${cr.names?esc(cr.names[i]):'Place '+(i+1)}</span><b>${esc(c)}</b><button data-rr="${i}" style="border:0;background:none;color:var(--mu);cursor:pointer;font-size:18px" title="Retirer celui-ci">🔁</button></div>`).join('')}</div>`:''}`;
+      const go=()=>{const nm=$('crm')?$('crm').value=='n':false,f=$('crf').checked;return{names:nm?[...TQ.pl]:null,favor:f}};
+      $('crb').onclick=()=>{const o=go();TQ.cr={gid:cur.id,names:o.names,favor:o.favor,ch:charDraw(cur,o.names,TQ.n,o.favor)};cw()};
+      el.querySelectorAll('[data-rr]').forEach(b=>b.onclick=()=>{const i=+b.dataset.rr,o=TQ.cr,ex=o.ch.filter((_,j)=>j!=i);o.favor=$('crf').checked;o.ch[i]=charDraw(cur,o.names?[o.names[i]]:null,1,o.favor,ex)[0];cw()})};
+    cw();
+    document.querySelectorAll('[data-bx]').forEach(b=>b.onclick=()=>{cur=G(b.dataset.bx);document.querySelectorAll('[data-bx]').forEach(x=>x.classList.toggle('sel',x==b));$('rbh').textContent='';cw()});
+    if(cur&&w.grp)document.querySelectorAll('[data-bx]').forEach(x=>x.classList.add('sel'));
     $('rw').onclick=()=>{const c=TQ.pl,r=$('rwr'),b=$('rw');if(!c.length){r.textContent='Choisis d’abord les joueurs dans les réglages 👥';return}b.disabled=true;let k=0;const t=setInterval(()=>{r.textContent='🎲 '+c[k++%c.length]},90);setTimeout(()=>{clearInterval(t);if(!$('rwr'))return;r.innerHTML='👉 <b>'+esc(c[Math.floor(Math.random()*c.length)])+'</b> commence !';b.disabled=false},2200)};
-    $('rf').onclick=()=>fiche(w.id);$('rp').onclick=()=>{partie(w.id,TQ.pl.length?TQ.pl:null);shTop()};
+    const need=()=>{if(cur)return true;$('rbh').textContent='Choisis d’abord la boîte 👆';return false};
+    $('rf').onclick=()=>{if(need())fiche(cur.id)};$('rp').onclick=()=>{if(!need())return;const o=TQ.cr&&TQ.cr.gid==cur.id&&TQ.cr.names?Object.fromEntries(TQ.cr.names.map((n,i)=>[n,TQ.cr.ch[i]])):null;partie(cur.id,TQ.pl.length?TQ.pl:null,null,o);shTop()};
   },5100);
 }
 
