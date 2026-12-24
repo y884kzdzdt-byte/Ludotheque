@@ -122,6 +122,10 @@ html,body{max-width:100vw;overflow-x:hidden}
 #alerts{display:flex;flex-direction:column;gap:6px;margin:10px 20px 0}
 .alr{border:1px solid #8d6a25;border-radius:8px;background:linear-gradient(#3b2617,#2a170d);color:var(--tx);padding:8px 12px;font:600 13px system-ui,sans-serif;text-align:left;cursor:pointer;box-shadow:inset 0 0 0 2px #00000055}.alr.dim{background:none;border-style:dashed;border-color:#6a4a30;color:var(--mu);text-align:center;font-weight:400}
 .fab{z-index:15}#ov2{z-index:25}
+.tgl3{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin:6px 0;font-size:14px;color:var(--mu)}.tgl3 .L{text-align:right}.tgl3 .R{text-align:left}.tgl3 .L.on{color:#6fa3e8;font-weight:700}.tgl3 .R.on{color:#e8746c;font-weight:700}
+.sw3{position:relative;width:72px;height:28px;border-radius:14px;background:#3a3350;border:1px solid var(--bd);display:grid;grid-template-columns:1fr 1fr 1fr;touch-action:none;cursor:pointer;transition:background .2s;user-select:none;-webkit-user-select:none}.sw3 b{z-index:2}.sw3 i{position:absolute;top:2px;left:24px;width:22px;height:22px;border-radius:50%;background:#e8dfc8;transition:left .2s;pointer-events:none}.sw3[data-v=n]{background:#2f5f9e}.sw3[data-v=n] i{left:2px}.sw3[data-v=t]{background:#b5403a}.sw3[data-v=t] i{left:46px}
+.sh[data-full]{max-height:92vh}
+
 .sh{max-height:var(--shmax,92vh);overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}.ov{touch-action:none;overscroll-behavior:none}body.slk{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 .tgl{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0;font-size:14px;color:var(--mu)}.tgl .on{color:var(--ac);font-weight:700}
 .swt{position:relative;width:48px;height:26px;flex:none;display:block}.swt input{opacity:0;position:absolute;inset:0;width:100%;height:100%;margin:0;z-index:2;cursor:pointer}.swt i{position:absolute;inset:0;border-radius:13px;background:#3a3350;border:1px solid var(--bd);transition:background .2s}.swt i:before{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#e8dfc8;transition:transform .2s}.swt input:checked+i{background:#b9923a}.swt input:checked+i:before{transform:translateX(22px)}.swt input:disabled{cursor:default}
@@ -464,8 +468,9 @@ function render(){
 }
 const NAV={st:[],replay:0,tr:0};
 const XC=f=>`<div class="xcw">${f=='close'&&NAV.tr&&NAV.st.length>1?'<button type="button" class="xb" aria-label="Retour" title="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>':''}<button type="button" class="xc" aria-label="Fermer" data-xc="${f}">✕</button></div>`;
-function open(h){$('sh').className='sh'+(NAV.tr&&NAV.st.length>1?' hb':'');$('sh').innerHTML=XC('close')+h;$('ov').classList.add('on')}
+function open(h){delete $('sh').dataset.full;$('sh').className='sh'+(NAV.tr&&NAV.st.length>1?' hb':'');$('sh').innerHTML=XC('close')+h;$('ov').classList.add('on')}
 function close(){NAV.st=[];$('ov').classList.remove('on');$('sh').scrollTop=0}
+{const ff=fiche,fs=seriesSheet;fiche=function(){const r=ff.apply(this,arguments);$('sh').dataset.full='1';$('sh').scrollTop=0;return r};seriesSheet=function(){const r=fs.apply(this,arguments);$('sh').dataset.full='1';$('sh').scrollTop=0;return r}}
 (()=>{let y=0,lk=false;const ovs=[$('ov'),$('ov2')],sync=()=>{const on=ovs.some(o=>o&&o.classList.contains('on'));
   if(on&&!lk){lk=true;y=window.scrollY||0;window.scrollTo(0,0);document.body.classList.add('slk');const sb=$('sub')||document.querySelector('h1'),r=sb.getBoundingClientRect();document.documentElement.style.setProperty('--shmax',Math.max(240,Math.round(innerHeight-r.bottom-10))+'px')}
   else if(!on&&lk){lk=false;document.body.classList.remove('slk');window.scrollTo(0,y)}};
@@ -2896,16 +2901,19 @@ function pull(upd){
     $('res').innerHTML=`<div class="box top"><div class="m">👥 ${w.min}${maxP(w)!=w.min?'–'+maxP(w):''} joueurs · ⏱ ${w.dur} min</div><div class="m" style="margin:2px 0 8px">${why(w)}</div><div class="row"><button class="btn s" id="rf">Fiche</button><button class="btn" id="rp">On y joue !</button></div><div id="rbh"></div><div id="crw"></div><div class="chips" style="justify-content:center"><button class="chip dsh" id="rw">🎯 Qui commence ?</button></div><div class="m" id="rwr" style="text-align:center;font-size:16px;min-height:1.2em"></div><div class="m" style="text-align:center">Pas convaincus ? Retire la manette 😉</div></div>`;
     const src=w.series?w.all:[w];
     const cw=()=>{const el=$('crw');if(!el)return;if(!src.some(x=>x.hc)||charsOfS(src).length<2){el.innerHTML='';return}
-      const named=TQ.pl.length>0,cr=TQ.cr&&TQ.cr.gid==w.id?TQ.cr:null,tb=!named||TQ.cm=='t';
-      el.innerHTML=`<div class="dsep"><span>Personnages</span></div><div class="tgl"><span class="${tb?'':'on'}">Par joueur</span><label class="swt"><input type="checkbox" id="crm" ${tb?'checked':''} ${named?'':'disabled'}><i></i></label><span class="${tb?'on':''}">Pour la table (${TQ.n})</span></div><label style="display:flex;gap:8px;align-items:center;margin:6px 0;color:var(--tx);font-size:14px"><input type="checkbox" id="crf" ${!cr||cr.favor?'checked':''} style="width:auto">Favoriser les moins joués</label><button class="btn s" id="crb" style="width:100%">🎭 ${cr?'Tirer à nouveau':'Tirer les personnages'}</button>${cr?`<div class="bw-list">${cr.ch.map((c,i)=>`<div class="bw"><span style="flex:1">${cr.names?esc(cr.names[i]):'Place '+(i+1)}</span><b>${esc(c)}</b><button data-rr="${i}" style="border:0;background:none;color:var(--mu);cursor:pointer;font-size:18px" title="Retirer celui-ci">🔁</button></div>`).join('')}</div>`:''}`;
-      $('crm').onchange=()=>{TQ.cm=$('crm').checked?'t':'n';TQ.cr=null;cw()};
-      const go=()=>({names:tb?null:[...TQ.pl],favor:$('crf').checked});
-      $('crb').onclick=()=>{const o=go();TQ.cr={gid:w.id,names:o.names,favor:o.favor,ch:charDraw(src,o.names,TQ.n,o.favor)};cw()};
+      const named=TQ.pl.length>0,cr=TQ.cr&&TQ.cr.gid==w.id?TQ.cr:null,cm=cr?(cr.names?'n':'t'):'';
+      el.innerHTML=`<div class="dsep"><span>Personnages</span></div><div class="tgl3"><span class="L ${cm=='n'?'on':''}">Par joueur</span><div class="sw3" id="crm" data-v="${cm}"><b data-z="n"></b><b data-z=""></b><b data-z="t"></b><i></i></div><span class="R ${cm=='t'?'on':''}">Pour la table (${TQ.n})</span></div><label style="display:flex;gap:8px;align-items:center;margin:6px 0;color:var(--tx);font-size:14px"><input type="checkbox" id="crf" ${!cr||cr.favor?'checked':''} style="width:auto">Favoriser les moins joués</label><button class="btn s" id="crb" style="width:100%">🎭 ${cr?'Tirer à nouveau':'Tirer les personnages'}</button>${cr?`<div class="bw-list">${cr.ch.map((c,i)=>`<div class="bw"><span style="flex:1">${cr.names?esc(cr.names[i]):'Place '+(i+1)}</span><b>${esc(c)}</b><button data-rr="${i}" style="border:0;background:none;color:var(--mu);cursor:pointer;font-size:18px" title="Retirer celui-ci">🔁</button></div>`).join('')}</div>`:''}`;
+      const setM=m=>{if(m=='n'&&!named)return;if(!m){TQ.cr=null}else{const f=$('crf').checked;TQ.cr={gid:w.id,names:m=='n'?[...TQ.pl]:null,favor:f,ch:charDraw(src,m=='n'?[...TQ.pl]:null,TQ.n,f)}}cw()};
+      const sw=$('crm'),zone=e=>{const r=sw.getBoundingClientRect();return['n','','t'][Math.max(0,Math.min(2,Math.floor((e.clientX-r.left)/r.width*3)))]};
+      sw.onpointerup=e=>{const m=zone(e);if(m!=cm)setM(m)};
+      sw.onkeydown=e=>{const o=['n','','t'],i=o.indexOf(cm)+(e.key=='ArrowRight'?1:e.key=='ArrowLeft'?-1:0);if(o[i]!==undefined&&o[i]!=cm)setM(o[i])};sw.tabIndex=0;
+      $('crb').onclick=()=>setM(cm||(named?'n':'t'));
+      $('crf').onchange=()=>{if(cr)setM(cm)};
       el.querySelectorAll('[data-rr]').forEach(b=>b.onclick=()=>{const i=+b.dataset.rr,o=TQ.cr,ex=o.ch.filter((_,j)=>j!=i);o.favor=$('crf').checked;o.ch[i]=charDraw(src,o.names?[o.names[i]]:null,1,o.favor,ex)[0];cw()})};
     cw();
     $('rw').onclick=()=>{const c=TQ.pl,r=$('rwr'),b=$('rw');if(!c.length){r.textContent='Choisis d’abord les joueurs dans les réglages 👥';return}b.disabled=true;let k=0;const t=setInterval(()=>{r.textContent='🎲 '+c[k++%c.length]},90);setTimeout(()=>{clearInterval(t);if(!$('rwr'))return;r.innerHTML='👉 <b>'+esc(c[Math.floor(Math.random()*c.length)])+'</b> commence !';b.disabled=false},2200)};
     const go2=id=>{const o=TQ.cr&&TQ.cr.names&&TQ.cr.gid==w.id?Object.fromEntries(TQ.cr.names.map((n,i)=>[n,TQ.cr.ch[i]])):null;partie(id,TQ.pl.length?TQ.pl:null,null,o);shTop()};
-    $('rf').onclick=()=>{if(w.series)seriesSheet(skey(w.series));else fiche(w.id)};
+    $('rf').onclick=()=>{if(w.series)seriesSheet(w.id.slice(2));else fiche(w.id)};
     $('rp').onclick=()=>{if(!w.series)return go2(w.id);if(w.grp.length==1)return go2(w.grp[0].id);
       $('rbh').innerHTML='<div class="m" style="margin-top:8px">Dans quelle boîte enregistrer la partie ?</div><div class="chips">'+w.grp.map(g=>`<button class="chip" data-bx="${g.id}">${esc(g.name)}</button>`).join('')+'</div>';
       document.querySelectorAll('[data-bx]').forEach(b=>b.onclick=()=>go2(b.dataset.bx))};
