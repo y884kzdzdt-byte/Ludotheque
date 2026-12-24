@@ -1252,14 +1252,14 @@ function decoOrder(){
   const R={nouvelan:[101,'31 déc. → 6 janv.'],epiphanie:[107,'7 → 21 janv.'],hiver:[122,'22 janv. → 19 mars'],valentin:[204,'4 → 14 févr.'],printemps:[320,'20 mars → 20 juin'],musique:[614,'14 → 21 juin'],ete:[621,'21 juin → 22 sept.'],juillet:[705,'5 → 15 juil.'],rentree:[825,'25 août → 10 sept.'],automne:[923,'23 sept. → 30 nov.'],halloween:[1020,'20 oct. → 1er nov.'],noel:[1201,'1er → 30 déc.']};
   const now=new Date(),y=now.getFullYear(),DAY=864e5;
   try{const E=easter(y),es=new Date(E[0],E[1]-1,E[2]),a=new Date(es-10*DAY),b=new Date(+es+DAY);R.paques=[(a.getMonth()+1)*100+a.getDate(),dfmt(a.getMonth()+1,a.getDate())+' → '+dfmt(b.getMonth()+1,b.getDate())]}catch(e){}
-  try{const[bm,bd]=(bornDate()||y+'-12-01').slice(5).split('-').map(Number),b=new Date(y,bm-1,bd),a=new Date(+b-7*DAY);R.anniv=[(a.getMonth()+1)*100+a.getDate(),dfmt(a.getMonth()+1,a.getDate())+' → '+dfmt(bm,bd)]}catch(e){}
+  try{const[bm,bd]=(bornDate()||y+'-12-01').slice(5).split('-').map(Number),b=new Date(y,bm-1,bd),a=new Date(+b-4*DAY),z=new Date(+b+DAY);R.anniv=[(a.getMonth()+1)*100+a.getDate(),dfmt(a.getMonth()+1,a.getDate())+' → '+dfmt(z.getMonth()+1,z.getDate())+' (à partir de la 2e année)']}catch(e){}
   R.sherlock=[998,'Thème secret · enquête résolue'];
   return Object.keys(DECOS).filter(k=>k!='sherlock'||S.sher||devOn()).map(k=>[k,(R[k]||[999,''])[0],(R[k]||[999,''])[1]]).sort((p,q)=>p[1]-q[1]);
 }
 function woodSheet(){
   const cur=wIdx();
   open(`<h2>🪵 Notre armoire</h2>${coffreHTML()}${''}<div class="row" style="margin-bottom:6px"><button class="btn s" id="wjo">👥 Notre famille</button><button class="btn s" id="wam">👫 Nos amis</button></div><label>Nom et dé de la plaque</label><div class="row"><button type="button" class="btn s" id="dbtn" aria-label="Choisir le dé de la plaque" title="Choisir le dé" style="flex:none;width:54px;padding:4px;display:grid;place-items:center">${dieFace((S.die&&S.die.t)||'d6',(S.die&&S.die.f)||1)}</button><input id="hn" value="${esc(S.homeName||HOME_DEF)}"><button class="btn" id="hs" style="flex:none">OK</button></div>
-  <div class="dpk" id="dpick" style="display:none">${['coin','d4','d6','d8','d10','d12','d20','d100'].map(t=>`<button type="button" class="${((S.die&&S.die.t)||'d6')==t?'on':''}" data-dt="${t}" aria-label="${t=='coin'?'Pièce, pile ou face':'Dé à '+DMAX[t]+' faces'}">${dieFace(t,t=='coin'?1:DMAX[t])}<small>${DLAB[t]}</small></button>`).join('')}</div><div class="m">Maintiens le doigt sur la plaque pour lancer le dé.</div>
+  <div class="dpk" id="dpick" style="display:none">${['coin','d4','d6','d8','d10','d12','d20','d100'].map(t=>`<button type="button" class="${((S.die&&S.die.t)||'d6')==t?'on':''}" data-dt="${t}" aria-label="${t=='coin'?'Pièce, pile ou face':'Dé à '+DMAX[t]+' faces'}">${dieFace(t,t=='coin'?1:DMAX[t])}<small>${DLAB[t]}</small></button>`).join('')}</div><div class="m">Maintiens le doigt sur le dé de la plaque pour le lancer.</div>
 <div class="stabs" role="tablist"><button type="button" role="tab" data-st="ap" class="${(WO.tab||'ap')=='ap'?'on':''}"><span>🎨</span>Apparence</button><button type="button" role="tab" data-st="af" class="${(WO.tab||'ap')=='af'?'on':''}"><span>🔍</span>Affichage</button><button type="button" role="tab" data-st="bb" class="${(WO.tab||'ap')=='bb'?'on':''}"><span>🧙</span>Bibliothécaire</button><button type="button" role="tab" data-st="dn" class="${(WO.tab||'ap')=='dn'?'on':''}"><span>💾</span>Données</button></div>
 <div class="sp" data-sp="ap" style="${(WO.tab||'ap')=='ap'?'':'display:none'}">  <details class="dtl" data-k="r" ${WO.r?'open':''}><summary style="cursor:pointer;font-weight:600">🏰 Décor <span class="m">· ${(ROOMS.find(r=>r[0]==S.room)||ROOMS[0])[1]}</span></summary><div class="m">Le papier peint et les lampes. Les thèmes s’adaptent au décor choisi.</div>
    ${ROOMS.filter(r=>r[0]!='f'||S.sher||devOn()).map(([k,n,d,c,e])=>{const lk=!roomOn(k),u=lk?RMU[k].f():[0,0];return `<button class="wd ${(S.room||'a')==k?'on':''} ${lk?'lk':''}" data-rm="${k}"><span class="sw" style="display:grid;place-items:center;font-size:${lk?22:18}px;background:${RPV[k]||c};${lk?'box-shadow:inset 0 0 0 99px #0005;':''}text-shadow:0 1px 4px #000">${lk?'🔒':e}</span><span><b>${n}${k=='a'?' <span class="m">· par défaut</span>':''}</b><br><span class="m">${lk?RMU[k].c+(u[1]>1?' · '+Math.min(u[0],u[1])+'/'+u[1]:''):d}</span></span><span>${(S.room||'a')==k?'✓':''}</span></button>${k=='a'&&(S.room||'a')=='a'?rcHTML():''}`}).join('')}
@@ -2215,9 +2215,9 @@ function autoTheme(now=new Date()){
 }
 function autoRaw(now=new Date()){
   const y=now.getFullYear(),mo=now.getMonth()+1,d=now.getDate(),md=mo*100+d,U=(yy,mm,dd)=>Date.UTC(yy,mm-1,dd),t=U(y,mo,d),DAY=864e5;
-  const[bm,bd]=(bornDate()||'2000-12-01').slice(5).split('-').map(Number);let nb=U(y,bm,bd);if(nb<t)nb=U(y+1,bm,bd);
+  const bdt=bornDate()||'',[bm,bd]=(bdt||'2000-12-01').slice(5).split('-').map(Number),by=+bdt.slice(0,4);
   const E=easter(y),es=U(E[0],E[1],E[2]);
-  if((nb-t)/DAY<=7)return'anniv';
+  if(by&&[y-1,y,y+1].some(yy=>{if(yy<=by)return false;const B=U(yy,bm,bd);return t>=B-4*DAY&&t<=B+DAY}))return'anniv';
   if(md>=1231||md<=106)return'nouvelan';
   if(md>=1201&&md<=1230)return'noel';
   if(md>=107&&md<=121)return'epiphanie';
@@ -2544,7 +2544,7 @@ function applyDeco(){
   const bl=!!(D&&D.blink&&!RM());
   cab.classList.toggle('blink',bl);document.body.classList.toggle('decf',!!(D&&D.items.some(i=>i[0]=='fl'||i[0]=='fc')));
   if(D){cab.style.setProperty('--pd','url("'+tileUri(D.pd,bl?0:undefined)+'")');if(bl)cab.style.setProperty('--pd2','url("'+tileUri(D.pd,1)+'")')}else cab.style.removeProperty('--pd');
-  {const sb=$('sub'),t=new Date(),bn=(bornDate()||'').slice(5);if(sb&&bn&&bn==String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')){const y=t.getFullYear()-+(bornDate()||'0').slice(0,4);sb.textContent+=' · 🎂 Joyeux anniversaire'+(y>0?' ('+y+' an'+(y>1?'s':'')+') !':' !')}
+  {const sb=$('sub'),t=new Date(),bn=(bornDate()||'').slice(5);if(sb&&bn&&bn==String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')){const y=t.getFullYear()-+(bornDate()||'0').slice(0,4);if(y>0)sb.textContent+=' · 🎂 Joyeux anniversaire ('+y+' an'+(y>1?'s':'')+') !'}
     const B=bdToday();if(sb&&B.length){const nm=B.map(x=>x.n),L=nm.length>1?nm.slice(0,-1).join(', ')+' et '+nm[nm.length-1]:nm[0];sb.textContent+=' · 🎂 Joyeux anniversaire '+L+' !';const dk=ymd(t);let sh='';try{sh=localStorage.getItem('bdshown')}catch(e){}if(sh!=dk){try{localStorage.setItem('bdshown',dk)}catch(e){}setTimeout(()=>{toast('🎂 Joyeux anniversaire '+L+' !',false);fxConfetti(120)},900)}}}
   cab.querySelectorAll('.hwx,.sbx,.gfx').forEach(e=>e.remove());if(k=='noel')noelGifts(cab);else if(CELLM[k])cellDeco(cab,k);if(k=='halloween')hallo(cab);if(k=='printemps')spring(cab);if(k=='automne')autumn(cab);
   cab.querySelectorAll('.qc').forEach(e=>e.remove());if(S.qs==1)cab.insertAdjacentHTML('beforeend',qclue(1));applyPlk();
