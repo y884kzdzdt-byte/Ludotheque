@@ -2672,6 +2672,7 @@ function serCharBox(info){
   const nT=bx.reduce((n,g)=>n+charsOf(g).length,0);
   return `<div class="box"><h3>🎭 Personnages de la série${nT?' · '+nT:''}</h3>${bx.map(g=>`<div style="margin:0 0 8px"><div style="font-size:13px;color:var(--mu)">${g.st=='own'?'✓':g.st=='wish'?(g.xb?'🧩':'🛒'):'•'} ${esc(g.name)}</div><div style="font-size:15px;${g.st=='own'?'':'opacity:.65'}">${charsOf(g).map(esc).join(' · ')}</div></div>`).join('')}${R.length?`<div class="m" style="margin:8px 0 4px">Les mieux classés :</div>`+R.map(r=>`<div class="bw"><span style="width:110px;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.c)}</span><i style="width:${Math.max(4,r.w/r.n*35)}%"></i>${Math.round(r.w/r.n*100)} % <span class="m">${r.w}/${r.n}</span></div>`).join(''):''}</div>`;
 }
+const backForm=()=>{const t=NAV.st[NAV.st.length-1];if(t&&/^form\|/.test(t.key))NAV.st.pop()};
 function form(id,def){
   const g=id?G(id):{name:'',min:2,max:4,dur:30,st:(['own','sale','wish','friend'].includes(tab)?tab:tab=='trade'?(TI?'wish':'sale'):'own'),price:'',note:'',at:tab=='friend'?curFam():'',series:(def&&def.series)||''};
   open(`<h2>${id?'Modifier':tab=='ext'?'Ajouter une extension':'Ajouter un jeu'}</h2>
@@ -2687,7 +2688,7 @@ function form(id,def){
   <label>Date d’ajout à la bibliothèque</label><input type="date" id="fda" value="${g.added||(id?'':new Date().toISOString().slice(0,10))}">
   <label>Notes</label><textarea id="fo" rows="3">${esc(g.note)}</textarea>
   <div class="row"><button class="btn s cRd" id="cx">Annuler</button><button class="btn cGr" id="ok">Enregistrer</button></div>`);
-  $('cx').onclick=()=>{if(id){fiche(id);shTop()}else close()};
+  $('cx').onclick=()=>{if(id){backForm();fiche(id);shTop()}else close()};
   $('ai').onclick=librarian;$('fs').onchange=()=>{const v=$('fs').value;$('fpw').style.display=v=='sale'?'block':'none';$('faw').style.display=v=='friend'?'block':'none'};if($('fx')){$('fx').onchange=()=>{if($('fx').checked)$('fxs').checked=false;$('fxsm').style.display='none';$('fxo').style.display=$('fx').checked?'':'none'};$('fxs').onchange=()=>{if($('fxs').checked){$('fx').checked=false;$('fxo').style.display='none'}$('fxsm').style.display=$('fxs').checked?'':'none'}};document.querySelectorAll('[data-fam]').forEach(b=>b.onclick=()=>{$('fat').value=b.dataset.fam});
   showFT=()=>{const v=$('ftg').value.split(',').map(t=>t.trim()).filter(Boolean);$('ftsel').innerHTML=v.map(t=>`<button class="chip sel" data-x="${esc(t)}">${esc(t)} ✕</button>`).join('');$('ftb').textContent='🏷️ '+(v.length?'Modifier les tags ('+v.length+')':'Choisir les tags');$('ftsel').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{$('ftg').value=v.filter(x=>x!=b.dataset.x).join(', ');showFT()})};
   showFT();$('ftb').onclick=tagPick;
@@ -2696,7 +2697,7 @@ function form(id,def){
     const a=Math.max(1,+$('fa').value||1),b=Math.max(a,+$('fb').value||a);
     const XB=!!($('fxs')&&$('fxs').checked);const o={name:n,min:a,max:b,dur:+$('fd').value||30,age:+$('fag').value||0,st:XB?'wish':$('fs').value,price:$('fp').value,added:$('fda').value||'',series:(()=>{const v=$('fse').value.trim();if(!v)return'';const ex=S.games.find(x=>x.series&&skey(x.series)==skey(v));return ex?ex.series:capT(v)})(),note:$('fo').value.trim(),tags:$('ftg').value.split(',').map(s=>s.trim()).filter(Boolean),img,at:$('fat').value.trim()};
     let G2=g;if(id)Object.assign(g,o);else{G2={id:uid(),plays:[],added:new Date().toISOString().slice(0,10),...o};if(XB)G2.xb=true;S.games.push(G2)}
-    save();tab=XB?'ext':(o.st=='sale'||o.st=='wish')?'trade':o.st;if(o.st=='sale')TI=0;if(o.st=='wish'&&!XB)TI=1;if(o.st=='friend'){const gi=fGroups().findIndex(x=>x.games.includes(G2));if(gi>=0)FI=gi}render();if(id){fiche(id);shTop()}else close();
+    save();tab=XB?'ext':(o.st=='sale'||o.st=='wish')?'trade':o.st;if(o.st=='sale')TI=0;if(o.st=='wish'&&!XB)TI=1;if(o.st=='friend'){const gi=fGroups().findIndex(x=>x.games.includes(G2));if(gi>=0)FI=gi}render();if(id){backForm();fiche(id);shTop()}else close();
     if(f&&AS)photo(G2.id,f)};
 }
 // ---- Échange de ludothèques entre amis ----
