@@ -153,7 +153,11 @@ button.chip{border:0;cursor:pointer;font-family:system-ui,sans-serif}.chip.sel{b
 .tg{font-size:11px;color:var(--mu);border:1px solid var(--bd);border-radius:99px;padding:1px 7px;margin:3px 3px 0 0;display:inline-block}
 .box.top{border:2px solid var(--ac)}
 .sh.slot{--bg:#463e5c;--card:#2d2742b8;--tx:#f6f0fb;--mu:#bfb4d0;--bd:#ffffff30;--ac:#ee7a6f;--ac2:#ffffff1c;background:linear-gradient(165deg,#7a5666 0%,#5a4a68 45%,#3d3856 100%);color:var(--tx);border:1px solid #ffffff40}
-.mach{display:flex;gap:12px;margin:14px 0 8px}
+.mach{position:relative;display:flex;gap:12px;margin:14px 0 8px;padding:20px;border-radius:30px;background:linear-gradient(135deg,var(--w2,#6b4528),var(--w4,#2a190f) 55%,var(--w3,#5a3a22));box-shadow:inset 0 0 0 2px #0006,inset 0 2px 0 #ffffff30,0 6px 16px #0006}
+.bb{position:absolute;width:7px;height:7px;border-radius:50%;background:#ffe08a;box-shadow:0 0 7px 1px #ffc83dcc;opacity:.4;pointer-events:none;transition:opacity .3s}
+.mach.done .bb{opacity:1}.mach.run .bb.o{animation:bl .4s steps(1) infinite}.mach.run .bb.e{animation:bl .4s steps(1) infinite .2s}@keyframes bl{0%{opacity:1}50%{opacity:.2}}
+.win.land{animation:land .8s ease-out}@keyframes land{0%{transform:scale(1)}25%{transform:scale(1.045);box-shadow:0 0 24px 4px #ffd76aaa}55%{transform:scale(.985)}100%{transform:scale(1);box-shadow:none}}
+@media(prefers-reduced-motion:reduce){.mach.run .bb.o,.mach.run .bb.e,.win.land{animation:none}}
 .win{flex:1;height:150px;border-radius:22px;background:#2d2742;border:1.5px solid var(--bd);position:relative;overflow:hidden}
 .win::before{content:"";position:absolute;left:14px;right:14px;top:50px;height:50px;border-top:1px solid #ffffff40;border-bottom:1px solid #ffffff40;z-index:2;pointer-events:none}
 .win::after{content:"";position:absolute;inset:0;background:linear-gradient(#2d2742 0%,#2d274200 30%,#2d274200 70%,#2d2742 100%);z-index:3;pointer-events:none}
@@ -2928,6 +2932,10 @@ function joueurs(){
 $('tonight').onclick=tonight;
 $('cname').onclick=e=>{if(tab!='friend'||(e.target.closest&&e.target.closest('.emb')))return;const G3=fGroups();if(FI>=G3.length)famNew();else if(G3[FI].fam)famEdit(G3[FI].fam.id);else toast('Ces jeux ne sont rattachés à aucune famille.',false)};
 const why=g=>{const p=[],r=rate(g,TQ.pl);p.push(last(g)?'joué il y a '+ago(g)+' j':'jamais joué');if(r)p.push('★ '+r.toFixed(1).replace('.',','));if((g.tags||[]).length)p.push(g.tags.map(esc).join(', '));return p.join(' · ')};
+const noRd=()=>{const d=new Date().toLocaleDateString('fr-CA');try{const o=JSON.parse(localStorage.getItem('ludoNo')||'{}');return o.d==d?o.ids||[]:[]}catch(e){return[]}};
+const noWr=ids=>{try{localStorage.setItem('ludoNo',JSON.stringify({d:new Date().toLocaleDateString('fr-CA'),ids}))}catch(e){}};
+const noHas=id=>noRd().includes(id),noAdd=id=>{const a=noRd();if(!a.includes(id))a.push(id);noWr(a)},noClr=()=>noWr([]);
+const hap=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 function pool(){
   TQ.n=+$('tn').value||2;TQ.t=+$('tt').value;TQ.m=$('tm').value;
   const base=S.games.filter(g=>g.st=='own'&&g.min<=TQ.n&&maxP(g)>=TQ.n&&g.dur<=TQ.t&&(!TQ.tg.length||TQ.tg.some(x=>(g.tags||[]).includes(x))));
@@ -2940,7 +2948,7 @@ function pool(){
     al.forEach(g=>Object.entries(g.rates||{}).forEach(([n,v])=>(rt[n]=rt[n]||[]).push(v)));
     Object.keys(rt).forEach(n=>rt[n]=rt[n].reduce((a,b)=>a+b,0)/rt[n].length);
     L.push({id:'s:'+k,name:grp[0].series,series:true,grp,plays:al.flatMap(g=>g.plays),rates:rt,all:al,tags:[...new Set(grp.flatMap(g=>g.tags||[]))],min:Math.min(...grp.map(g=>g.min)),max:Math.max(...grp.map(maxP)),dur:Math.min(...grp.map(g=>g.dur)),ext:[]})});
-  return TQ.m=='new'?L.filter(g=>!g.plays.length):L;
+  const R=TQ.m=='new'?L.filter(g=>!g.plays.length):L;TQ.nx=R.filter(g=>noHas(g.id)).length;return R.filter(g=>!noHas(g.id));
 }
 const serGames=g=>g.series?S.games.filter(x=>x.st!='sold'&&x.series&&skey(x.series)==skey(g.series)):[g];
 const charsOfS=gs=>{const o=[];gs.forEach(g=>charsOf(g).forEach(c=>{if(!o.some(x=>tkey(x)==tkey(c)))o.push(c)}));return o};
@@ -2971,7 +2979,10 @@ function tonight(){
   ${tg.length?`<label>Ambiance</label><div class="chips" id="tgsel"></div><button class="btn s" id="tgb2" style="width:100%">🏷️ Choisir les tags</button>`:''}
   <div class="m" id="pc" style="margin-top:8px"></div></details>`);
   $('sh').classList.add('slot');
-  const upd=()=>{const L=pool();$('pc').textContent=`${L.length} choix possible${L.length>1?'s':''}`+(TQ.out?` · ${TQ.out} prêté${TQ.out>1?'s':''} exclu${TQ.out>1?'s':''}`:'')+(TQ.young?` · ${TQ.young} écarté${TQ.young>1?'s':''} (trop jeune : ${TQ.ma} ans)`:'')};
+  {const m=document.querySelector('.mach');m.style.cssText=woodVars(PW[wIdx()]);m.querySelectorAll('.bb').forEach(x=>x.remove());const W=m.offsetWidth,H=m.offsetHeight,o=9,pts=[],nx=Math.max(4,Math.round((W-2*o)/20)),ny=Math.max(3,Math.round((H-2*o)/20));
+    for(let i=0;i<nx;i++)pts.push([o+(W-2*o)*i/nx,o]);for(let i=0;i<ny;i++)pts.push([W-o,o+(H-2*o)*i/ny]);for(let i=0;i<nx;i++)pts.push([W-o-(W-2*o)*i/nx,H-o]);for(let i=0;i<ny;i++)pts.push([o,H-o-(H-2*o)*i/ny]);
+    pts.forEach(([x,y],i)=>{const b=document.createElement('i');b.className='bb '+(i%2?'e':'o');b.style.cssText=`left:${x-3.5}px;top:${y-3.5}px`;m.appendChild(b)})}
+  const upd=()=>{const L=pool();$('pc').innerHTML=`${L.length} choix possible${L.length>1?'s':''}`+(TQ.out?` · ${TQ.out} prêté${TQ.out>1?'s':''} exclu${TQ.out>1?'s':''}`:'')+(TQ.young?` · ${TQ.young} écarté${TQ.young>1?'s':''} (trop jeune : ${TQ.ma} ans)`:'')+(TQ.nx?` · 🚫 ${TQ.nx} écarté${TQ.nx>1?'s':''} ce soir <button class="chip" id="rz" style="padding:2px 10px;margin-left:4px">Remettre</button>`:'');if($('rz'))$('rz').onclick=()=>{noClr();upd()}};
   const ch=()=>upd();
   $('dt').addEventListener('change',ch);$('dt').addEventListener('input',ch);upd();
   const drawP=()=>{const el=$('tpsel');if(!el)return;el.innerHTML=TQ.pl.map(n=>`<button class="chip sel" data-xp="${esc(n)}">${esc(n)} ✕</button>`).join('');$('tpb').textContent='👥 '+(TQ.pl.length?'Modifier les joueurs ('+TQ.pl.length+')':'Choisir les joueurs');el.querySelectorAll('[data-xp]').forEach(b=>b.onclick=()=>{TQ.pl=TQ.pl.filter(x=>x!=b.dataset.xp);if(TQ.pl.length)$('tn').value=TQ.pl.length;drawP();upd()})};
@@ -2997,13 +3008,15 @@ function pull(upd){
   const FIN=50;
   reel.style.transition='none';reel.innerHTML=names.map(g=>`<div class="it">${esc(g.name)}</div>`).join('');
   reel.style.transform='translateY(50px)';const JK=Math.random()<1/77||window.__jk;if(JK)reel.children[FIN].innerHTML='7️⃣ 7️⃣ 7️⃣';reel.offsetHeight;
+  const mc=document.querySelector('.mach');if(mc){mc.classList.remove('done');mc.classList.add('run')}
   spinning=true;reel.classList.add('spin');S.spins=(S.spins||0)+1;
   reel.style.transition='transform 5s cubic-bezier(.12,.6,.15,1)';reel.style.transform=`translateY(${50-FIN*50}px)`;
   setTimeout(()=>{
     spinning=false;TQ.prev=w;if(JK){S.jackpot=1;fxConfetti(160)}save();reel.classList.remove('spin');
+    {const m=document.querySelector('.mach'),wn=document.querySelector('.win');if(m){m.classList.remove('run');m.classList.add('done')}if(wn){wn.classList.remove('land');void wn.offsetWidth;wn.classList.add('land');setTimeout(()=>wn.classList.remove('land'),900)}hap(JK?[40,60,40,60,120]:[30,40,60])}
     if(!$('res'))return;
     TQ.cr=null;TQ.cs={n:null,t:null};
-    $('res').innerHTML=`<div class="box top"><div class="m">👥 ${w.min}${maxP(w)!=w.min?'–'+maxP(w):''} joueurs · ⏱ ${w.dur} min</div><div class="m" style="margin:2px 0 8px">${why(w)}</div><div class="row"><button class="btn s" id="rf">Fiche</button><button class="btn" id="rp">On y joue !</button></div><div id="rbh"></div><div id="crw"></div><div class="chips" style="justify-content:center"><button class="chip dsh" id="rw">🎯 Qui commence ?</button></div><div class="m" id="rwr" style="text-align:center;font-size:16px;min-height:1.2em"></div><div class="m" style="text-align:center">Pas convaincus ? Retire la manette 😉</div></div>`;
+    $('res').innerHTML=`<div class="box top"><div class="m">👥 ${w.min}${maxP(w)!=w.min?'–'+maxP(w):''} joueurs · ⏱ ${w.dur} min</div><div class="m" style="margin:2px 0 8px">${why(w)}</div><div class="row"><button class="btn s" id="rf">Fiche</button><button class="btn" id="rp">On y joue !</button></div><div id="rbh"></div><div id="crw"></div><div class="chips" style="justify-content:center"><button class="chip dsh" id="rn">🚫 Pas ce soir</button><button class="chip dsh" id="rw">🎯 Qui commence ?</button></div><div class="m" id="rwr" style="text-align:center;font-size:16px;min-height:1.2em"></div><div class="m" style="text-align:center">Pas convaincus ? Retire la manette 😉</div></div>`;
     const src=w.series?w.all:[w];
     const cw=()=>{const el=$('crw');if(!el)return;if(!src.some(x=>x.hc)||charsOfS(src).length<2){el.innerHTML='';return}
       const named=TQ.pl.length>0,cr=TQ.cr&&TQ.cr.gid==w.id?TQ.cr:null,cm=cr?(cr.names?'n':'t'):'';
@@ -3016,6 +3029,7 @@ function pull(upd){
       el.querySelectorAll('[data-rr]').forEach(b=>b.onclick=()=>{const i=+b.dataset.rr,o=TQ.cr,ex=o.ch.filter((_,j)=>j!=i);o.favor=$('crf').checked;o.ch[i]=charDraw(src,o.names?[o.names[i]]:null,1,o.favor,ex)[0];cw()})};
     cw();
     $('rw').onclick=()=>{const c=TQ.pl,r=$('rwr'),b=$('rw');if(!c.length){r.textContent='Choisis d’abord les joueurs dans les réglages 👥';return}b.disabled=true;let k=0;const t=setInterval(()=>{r.textContent='🎲 '+c[k++%c.length]},90);setTimeout(()=>{clearInterval(t);if(!$('rwr'))return;r.innerHTML='👉 <b>'+esc(c[Math.floor(Math.random()*c.length)])+'</b> commence !';b.disabled=false},2200)};
+    $('rn').onclick=()=>{noAdd(w.id);hap(15);pull(upd)};
     const go2=id=>{const o=TQ.cr&&TQ.cr.names&&TQ.cr.gid==w.id?Object.fromEntries(TQ.cr.names.map((n,i)=>[n,TQ.cr.ch[i]])):null;partie(id,TQ.pl.length?TQ.pl:null,null,o);shTop()};
     $('rf').onclick=()=>{if(w.series)seriesSheet(w.id.slice(2));else fiche(w.id)};
     $('rp').onclick=()=>{if(!w.series)return go2(w.id);if(w.grp.length==1)return go2(w.grp[0].id);
