@@ -479,7 +479,7 @@ function load(){try{const r=localStorage.getItem('ludoC');if(r)S=JSON.parse(r)}c
 let SAVING=0,LASTSAVE=0;
 async function save(){
   normAll();badgeCheck();
-  try{localStorage.setItem('ludoC',JSON.stringify(S))}catch(e){}
+  try{localStorage.setItem('ludoC',JSON.stringify(S))}catch(e){if(!ref&&Date.now()-(window.__fullT||0)>20000){window.__fullT=Date.now();try{toast('⚠️ Mémoire pleine : ton dernier changement n’est pas enregistré. Exporte tes données (Réglages → Données) ou crée un compte.',false)}catch(_){}}}
   if(ref){SAVING++;LASTSAVE=Date.now();try{await ref.set(JSON.parse(JSON.stringify(S)))}catch(e){console.error(e)}finally{SAVING--;LASTSAVE=Date.now()}}
 }
 function applyDefSort(){const d=S.defSort;if(d&&d.k){$('so').value=d.k;asc=d.d!==false;$('dir').textContent=asc?'↑':'↓'}}
@@ -548,8 +548,8 @@ function render(){
 }
 const NAV={st:[],replay:0,tr:0};
 const XC=f=>`<div class="xcw">${f=='close'&&NAV.tr&&NAV.st.length>1?'<button type="button" class="xb" aria-label="Retour" title="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>':''}<button type="button" class="xc" aria-label="Fermer" data-xc="${f}">✕</button></div>`;
-function open(h){delete $('sh').dataset.full;$('sh').className='sh'+(NAV.tr&&NAV.st.length>1?' hb':'');$('sh').innerHTML=XC('close')+h;$('ov').classList.add('on')}
-function close(){NAV.st=[];$('ov').classList.remove('on');$('sh').scrollTop=0}
+function open(h){const fresh=!$('ov').classList.contains('on');delete $('sh').dataset.full;$('sh').className='sh'+(NAV.tr&&NAV.st.length>1?' hb':'');$('sh').innerHTML=XC('close')+h;if(fresh)$('sh').scrollTop=0;$('ov').classList.add('on');if(fresh)$('sh').scrollTop=0}
+function close(){NAV.st=[];$('sh').scrollTop=0;$('ov').classList.remove('on');$('sh').scrollTop=0}
 {const ff=fiche,fs=seriesSheet;fiche=function(){const r=ff.apply(this,arguments);$('sh').dataset.full='1';$('sh').scrollTop=0;return r};seriesSheet=function(){const r=fs.apply(this,arguments);$('sh').dataset.full='1';$('sh').scrollTop=0;return r}}
 (()=>{let y=0,lk=false;const ovs=[$('ov'),$('ov2')],sync=()=>{const on=ovs.some(o=>o&&o.classList.contains('on'));
   if(on&&!lk){lk=true;y=window.scrollY||0;window.scrollTo(0,0);document.body.classList.add('slk');const sb=$('sub')||document.querySelector('h1'),r=sb.getBoundingClientRect();document.documentElement.style.setProperty('--shmax',Math.max(240,Math.round(innerHeight-r.bottom-10))+'px')}
@@ -1076,8 +1076,8 @@ function extCell(g){
   const b=g._ext.g,hh=(([...b.name].reduce((a,c)=>(a*31+c.charCodeAt(0))|0,7)%360)+360)%360;
   return `<div class="g" ${g._ext.sk?`data-sg="${g._ext.sk}"`:`data-id="${b.id}"`}><div class="cvw">${b.img?`<img class="cv" src="${esc(b.img)}" alt="">`:`<div class="cv ph" style="background:linear-gradient(145deg,hsl(${hh} 38% 34%),hsl(${hh} 40% 18%))"><span>${esc(b.name)}</span></div>`}<i class="bdg" style="left:2px;right:auto">🧩</i><button class="xact xi" data-xe="${g._ext.e.id}" ${g._ext.sk?`data-xs="${g._ext.sk}"`:`data-xg="${b.id}"`} aria-label="${tab=='trade'?'Remettre dans les extensions':'Passer en souhait'}" title="${tab=='trade'?'Remettre dans les extensions':'Passer en souhait'}">${tab=='trade'?'↩':'🛒'}</button></div><div class="mt"><div class="nm">${esc(g.name)}</div>Ext. de ${esc(b.name)}</div><button class="xact xt" data-xe="${g._ext.e.id}" ${g._ext.sk?`data-xs="${g._ext.sk}"`:`data-xg="${b.id}"`}>${tab=='trade'?'🧩 → Extensions':'🛒 → Souhait'}</button>${tab=='trade'?`<button class="xact xt xown" style="margin-top:4px" data-xe="${g._ext.e.id}" ${g._ext.sk?`data-xs="${g._ext.sk}"`:`data-xg="${b.id}"`}>✅ Acheté</button>`:''}</div>`;
 }
-function open2(h){$('sh2').innerHTML=XC('close2')+h;$('ov2').classList.add('on')}
-function close2(){$('ov2').classList.remove('on')}
+function open2(h){const fresh=!$('ov2').classList.contains('on');$('sh2').innerHTML=XC('close2')+h;if(fresh)$('sh2').scrollTop=0;$('ov2').classList.add('on')}
+function close2(){$('sh2').scrollTop=0;$('ov2').classList.remove('on')}
 function tagPick(){
   let sel=$('ftg').value.split(',').map(capT).filter(Boolean);
   const all=()=>[...new Set([...allTags(),...sel])].sort((a,b)=>a.localeCompare(b,'fr'));
