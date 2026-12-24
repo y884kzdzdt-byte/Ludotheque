@@ -3002,18 +3002,17 @@ function pull(upd){
   setTimeout(()=>{
     spinning=false;TQ.prev=w;if(JK){S.jackpot=1;fxConfetti(160)}save();reel.classList.remove('spin');
     if(!$('res'))return;
-    TQ.cr=null;
+    TQ.cr=null;TQ.cs={n:null,t:null};
     $('res').innerHTML=`<div class="box top"><div class="m">👥 ${w.min}${maxP(w)!=w.min?'–'+maxP(w):''} joueurs · ⏱ ${w.dur} min</div><div class="m" style="margin:2px 0 8px">${why(w)}</div><div class="row"><button class="btn s" id="rf">Fiche</button><button class="btn" id="rp">On y joue !</button></div><div id="rbh"></div><div id="crw"></div><div class="chips" style="justify-content:center"><button class="chip dsh" id="rw">🎯 Qui commence ?</button></div><div class="m" id="rwr" style="text-align:center;font-size:16px;min-height:1.2em"></div><div class="m" style="text-align:center">Pas convaincus ? Retire la manette 😉</div></div>`;
     const src=w.series?w.all:[w];
     const cw=()=>{const el=$('crw');if(!el)return;if(!src.some(x=>x.hc)||charsOfS(src).length<2){el.innerHTML='';return}
       const named=TQ.pl.length>0,cr=TQ.cr&&TQ.cr.gid==w.id?TQ.cr:null,cm=cr?(cr.names?'n':'t'):'';
       el.innerHTML=`<div class="dsep"><span>Personnages</span></div><div class="tgl3"><span class="L ${cm=='n'?'on':''}">Par joueur</span><div class="sw3" id="crm" data-v="${cm}"><b data-z="n"></b><b data-z=""></b><b data-z="t"></b><i></i></div><span class="R ${cm=='t'?'on':''}">Pour la table (${TQ.n})</span></div><label style="display:flex;gap:8px;align-items:center;margin:6px 0;color:var(--tx);font-size:14px"><input type="checkbox" id="crf" ${!cr||cr.favor?'checked':''} style="width:auto">Favoriser les moins joués</label><button class="btn s" id="crb" style="width:100%">🎭 ${cr?'Tirer à nouveau':'Tirer les personnages'}</button>${cr?`<div class="bw-list">${cr.ch.map((c,i)=>`<div class="bw"><span style="flex:1">${cr.names?esc(cr.names[i]):'Place '+(i+1)}</span><b>${esc(c)}</b><button data-rr="${i}" style="border:0;background:none;color:var(--mu);cursor:pointer;font-size:18px" title="Retirer celui-ci">🔁</button></div>`).join('')}</div>`:''}`;
-      const setM=m=>{if(m=='n'&&!named)return;if(!m){TQ.cr=null}else{const f=$('crf').checked;TQ.cr={gid:w.id,names:m=='n'?[...TQ.pl]:null,favor:f,ch:charDraw(src,m=='n'?[...TQ.pl]:null,TQ.n,f)}}cw()};
+      const setM=(m,force)=>{if(m=='n'&&!named)return;if(!m){TQ.cr=null}else{if(force||!TQ.cs[m]){const f=$('crf').checked;TQ.cs[m]={gid:w.id,names:m=='n'?[...TQ.pl]:null,favor:f,ch:charDraw(src,m=='n'?[...TQ.pl]:null,TQ.n,f)}}TQ.cr=TQ.cs[m]}cw()};
       const sw=$('crm'),zone=e=>{const r=sw.getBoundingClientRect();return['n','','t'][Math.max(0,Math.min(2,Math.floor((e.clientX-r.left)/r.width*3)))]};
       sw.onpointerup=e=>{const m=zone(e);if(m!=cm)setM(m)};
       sw.onkeydown=e=>{const o=['n','','t'],i=o.indexOf(cm)+(e.key=='ArrowRight'?1:e.key=='ArrowLeft'?-1:0);if(o[i]!==undefined&&o[i]!=cm)setM(o[i])};sw.tabIndex=0;
-      $('crb').onclick=()=>setM(cm||(named?'n':'t'));
-      $('crf').onchange=()=>{if(cr)setM(cm)};
+      $('crb').onclick=()=>setM(cm||(named?'n':'t'),true);
       el.querySelectorAll('[data-rr]').forEach(b=>b.onclick=()=>{const i=+b.dataset.rr,o=TQ.cr,ex=o.ch.filter((_,j)=>j!=i);o.favor=$('crf').checked;o.ch[i]=charDraw(src,o.names?[o.names[i]]:null,1,o.favor,ex)[0];cw()})};
     cw();
     $('rw').onclick=()=>{const c=TQ.pl,r=$('rwr'),b=$('rw');if(!c.length){r.textContent='Choisis d’abord les joueurs dans les réglages 👥';return}b.disabled=true;let k=0;const t=setInterval(()=>{r.textContent='🎲 '+c[k++%c.length]},90);setTimeout(()=>{clearInterval(t);if(!$('rwr'))return;r.innerHTML='👉 <b>'+esc(c[Math.floor(Math.random()*c.length)])+'</b> commence !';b.disabled=false},2200)};
