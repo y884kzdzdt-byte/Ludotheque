@@ -347,7 +347,7 @@ body.calm *,body.calm *::before,body.calm *::after{animation:none!important}body
 #famrow{align-items:center;justify-content:space-between;gap:10px}
 .arw{width:42px;height:42px;border-radius:50%;border:1px solid #7a5a38;background:linear-gradient(#4a2e1c,#331f12);color:var(--ac);font-size:24px;line-height:1;cursor:pointer;flex:none;padding:0}.arw:disabled{opacity:.3}
 #cname,#mname{height:70px;padding-top:2px;padding-bottom:2px}
-.tx{max-height:100%;overflow:hidden}.tx .wd2,.tx .inf{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx b.lg1{font-size:clamp(11px,3.3vw,13.5px)}.tx b.lg2{font-size:clamp(10px,2.9vw,12px);margin-right:26px}.tx b.lg1{margin-right:14px}.tx b{display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow:hidden!important}.tx{max-height:100%;overflow:hidden}.tx .wd2,.tx .inf{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tx .wd2{font-size:8.5px;letter-spacing:.16em;opacity:.8;margin-top:1px}.tx .inf{margin-top:2px}
 
 .sh input:not([type=checkbox]):not([type=radio]),.sh select,.sh textarea{max-width:100%;min-width:0}.sh input[type=date]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-height:42px;text-align:left;-webkit-min-logical-width:0;-webkit-min-logical-height:42px}.sh input[type=date]::-webkit-date-and-time-value{text-align:left;min-width:0}.sh .row>*{min-width:0}.sh details,.sh summary{max-width:100%}.sh svg{max-width:100%}.ov{overflow:hidden}
@@ -1163,7 +1163,7 @@ const PWO=[15,9,11,8,10,12,14,13,2,6,3,1,5,0,4,7];
 const wIdx=()=>S.wood==null?7:S.wood,HOME_DEF='Chez nous';
 const DIE='<svg viewBox="0 0 40 40" fill="currentColor"><rect x="5" y="5" width="30" height="30" rx="7" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="14" cy="14" r="2.7"/><circle cx="26" cy="14" r="2.7"/><circle cx="20" cy="20" r="2.7"/><circle cx="14" cy="26" r="2.7"/><circle cx="26" cy="26" r="2.7"/></svg>';
 const HOUSE='<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><path d="M6 19 20 7l14 12"/><path d="M10 17v17h20V17"/><path d="M17 34V24h6v10"/></svg>';
-const plaque=(emb,t,l2,l3,wood)=>`<span class="emb">${emb}</span><i class="sep"></i><div class="tx"><b>${esc(t)}</b><span class="wd2">${esc(wood[0].toUpperCase()+wood.slice(1))}</span><span class="inf">${esc(l2)} · ${esc(l3)}</span></div>`;
+const plaque=(emb,t,l2,l3,wood)=>`<span class="emb">${emb}</span><i class="sep"></i><div class="tx"><b class="${String(t).length>26?'lg2':String(t).length>18?'lg1':''}">${esc(t)}</b><span class="wd2">${esc(wood[0].toUpperCase()+wood.slice(1))}</span><span class="inf">${esc(l2)} · ${esc(l3)}</span></div>`;
 const woodC=(T,l)=>`hsl(${T[0]} ${T[1]}% ${l+T[2]}%)`;
 
 /* ===== Bibliothécaire : complétion générale ===== */
