@@ -404,8 +404,14 @@ let SAVING=0,LASTSAVE=0;
 async function save(){
   normAll();badgeCheck();
   try{localStorage.setItem('ludo',JSON.stringify(S))}catch(e){if(!ref&&Date.now()-(window.__fullT||0)>20000){window.__fullT=Date.now();try{toast('⚠️ Mémoire pleine : ton dernier changement n’est pas enregistré. Exporte tes données (Réglages → Données) ou crée un compte.',false)}catch(_){}}}
-  if(ref){SAVING++;LASTSAVE=Date.now();try{await ref.set(JSON.parse(JSON.stringify(S)))}catch(e){console.error(e)}finally{SAVING--;LASTSAVE=Date.now()}}
+  if(ref)await remoteSave();
 }
+let SQ=Promise.resolve(),SQP=false;
+const LD=v=>{try{if(v===undefined)return localStorage.getItem('ludoDirty')=='1';if(v)localStorage.setItem('ludoDirty','1');else localStorage.removeItem('ludoDirty')}catch(e){}return false};
+function remoteSave(){if(SQP)return SQ;SQP=true;SQ=SQ.then(async()=>{SQP=false;SAVING++;LASTSAVE=Date.now();LD(1);try{const m=await ref.set(JSON.parse(JSON.stringify(S)));LD(0);if(m&&m.merged)adopt(m.merged)}catch(e){console.error(e)}finally{SAVING--;LASTSAVE=Date.now()}});return SQ}
+try{addEventListener('online',()=>{if(ref&&LD())save()})}catch(e){}
+function adopt(d){const oldG=new Map((S.games||[]).map(x=>[x.id,x]));S={games:d.games||[],players:d.players||[],bg:d.bg||{},rec:d.rec||{},fams:d.fams,soiree:d.soiree,wood:d.wood,homeName:d.homeName,sr:d.sr,spins:d.spins,retro:d.retro,decor:d.decor,room:d.room,ru:d.ru,ruA:d.ruA,dev:d.dev,rc:d.rc,born:d.born,calm:d.calm,mute:d.mute,thOff:d.thOff,defSort:d.defSort,cat:d.cat,ball:d.ball,hedge:d.hedge,snm:d.snm,tre:d.tre,bal:d.bal,gl:d.gl,bsort:d.bsort,dust:d.dust,eggs:d.eggs,hunt:d.hunt,jackpot:d.jackpot,crit:d.crit,lib:d.lib,sqd:d.sqd,die:d.die,bd:d.bd,pi:d.pi,free:d.free,konami:d.konami,noct:d.noct,cup:d.cup,sante:d.sante,art:d.art,crit20:d.crit20,fail1:d.fail1,plk:d.plk,plkS:d.plkS,xmig:d.xmig,qs:d.qs,sher:d.sher,sett:d.sett,xname:d.xname};S.games=S.games.map(n=>{const o=oldG.get(n.id);if(!o)return n;Object.keys(o).forEach(k=>{if(!(k in n))delete o[k]});Object.assign(o,n);return o});if(seedFams())save();render()}
+
 function applyDefSort(){const d=S.defSort;if(d&&d.k){$('so').value=d.k;asc=d.d!==false;$('dir').textContent=asc?'↑':'↓'}}
 async function init(){
   load();seedFams();applyDefSort();render();
@@ -414,7 +420,7 @@ async function init(){
       claude.use('assets').then(a=>{AS=a}).catch(()=>{});
       db=await claude.use('db'); if(!db)return;
       ref=db.doc('app/state');
-      ref.onSnapshot(s=>{ if(s.exists){if(SAVING>0||Date.now()-LASTSAVE<4000)return;const d=JSON.parse(JSON.stringify(s.data())),oldG=new Map((S.games||[]).map(x=>[x.id,x]));S={games:d.games||[],players:d.players||[],bg:d.bg||{},rec:d.rec||{},fams:d.fams,soiree:d.soiree,wood:d.wood,homeName:d.homeName,sr:d.sr,spins:d.spins,retro:d.retro,decor:d.decor,room:d.room,ru:d.ru,ruA:d.ruA,dev:d.dev,rc:d.rc,born:d.born,calm:d.calm,mute:d.mute,thOff:d.thOff,defSort:d.defSort,cat:d.cat,ball:d.ball,hedge:d.hedge,snm:d.snm,tre:d.tre,bal:d.bal,gl:d.gl,bsort:d.bsort,dust:d.dust,eggs:d.eggs,hunt:d.hunt,jackpot:d.jackpot,crit:d.crit,lib:d.lib,sqd:d.sqd,die:d.die,bd:d.bd,pi:d.pi,free:d.free,konami:d.konami,noct:d.noct,cup:d.cup,sante:d.sante,art:d.art,crit20:d.crit20,fail1:d.fail1,plk:d.plk,plkS:d.plkS,xmig:d.xmig,qs:d.qs,sher:d.sher,sett:d.sett,xname:d.xname};S.games=S.games.map(n=>{const o=oldG.get(n.id);if(!o)return n;Object.keys(o).forEach(k=>{if(!(k in n))delete o[k]});Object.assign(o,n);return o});if(seedFams())save();render()}
+      ref.onSnapshot(s=>{ if(s.exists){if(SAVING>0)return;let d=JSON.parse(JSON.stringify(s.data()));const rv0=d.rv,dirty=LD();if(dirty&&window.__mergeState)d=window.__mergeState(JSON.parse(JSON.stringify(S)),d);adopt(d);if(ref.seen)ref.seen(rv0);if(dirty)save()}
         else if(S.games.length||S.players.length){ref.set(JSON.parse(JSON.stringify(S)))} },()=>{});
     })(),new Promise(r=>setTimeout(r,10000))]);
   }catch(e){}
