@@ -2720,7 +2720,7 @@ function form(id,def){
     const a=Math.max(1,+$('fa').value||1),b=Math.max(a,+$('fb').value||a);
     const XB=!!($('fxs')&&$('fxs').checked);const o={name:n,min:a,max:b,dur:+$('fd').value||30,age:+$('fag').value||0,st:XB?'wish':$('fs').value,price:$('fp').value,added:$('fda').value||'',series:(()=>{const v=$('fse').value.trim();if(!v)return'';const ex=S.games.find(x=>x.series&&skey(x.series)==skey(v));return ex?ex.series:capT(v)})(),note:$('fo').value.trim(),tags:$('ftg').value.split(',').map(s=>s.trim()).filter(Boolean),img,at:$('fat').value.trim()};
     let G2=g;if(id)Object.assign(g,o);else{G2={id:uid(),plays:[],added:new Date().toISOString().slice(0,10),...o};if(XB)G2.xb=true;S.games.push(G2)}
-    save();tab=XB?'ext':(o.st=='sale'||o.st=='wish')?'trade':o.st;if(o.st=='sale')TI=0;if(o.st=='wish'&&!XB)TI=1;if(o.st=='friend'){const gi=fGroups().findIndex(x=>x.games.includes(G2));if(gi>=0)FI=gi}render();close();
+    save();tab=XB?'ext':(o.st=='sale'||o.st=='wish')?'trade':o.st;if(o.st=='sale')TI=0;if(o.st=='wish'&&!XB)TI=1;if(o.st=='friend'){const gi=fGroups().findIndex(x=>x.games.includes(G2));if(gi>=0)FI=gi}render();if(id){fiche(id);shTop()}else close();
     if(f&&AS)photo(G2.id,f)};
 }
 // ---- Échange de ludothèques entre amis ----
