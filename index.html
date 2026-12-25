@@ -255,7 +255,7 @@ html,body{max-width:100vw;overflow-x:hidden}
 .alr{border:1px solid #8d6a25;border-radius:8px;background:linear-gradient(#3b2617,#2a170d);color:var(--tx);padding:8px 12px;font:600 13px system-ui,sans-serif;text-align:left;cursor:pointer;box-shadow:inset 0 0 0 2px #00000055}.alr.dim{background:none;border-style:dashed;border-color:#6a4a30;color:var(--mu);text-align:center;font-weight:400}
 .fab{z-index:15}#ov2{z-index:25}
 .tgl3{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin:6px 0;font-size:14px;color:var(--mu)}.tgl3 .L{text-align:right}.tgl3 .R{text-align:left}.tgl3 .L.on{color:#6fa3e8;font-weight:700}.tgl3 .R.on{color:#e8746c;font-weight:700}
-.sw3{position:relative;width:72px;height:28px;border-radius:14px;background:#3a3350;border:1px solid var(--bd);display:grid;grid-template-columns:1fr 1fr 1fr;touch-action:none;cursor:pointer;transition:background .2s;user-select:none;-webkit-user-select:none}.sw3 b{z-index:2}.sw3 i{position:absolute;top:2px;left:24px;width:22px;height:22px;border-radius:50%;background:#e8dfc8;transition:left .2s;pointer-events:none}.sw3[data-v=n]{background:#2f5f9e}.sw3[data-v=n] i{left:2px}.sw3[data-v=t]{background:#b5403a}.sw3[data-v=t] i{left:46px}
+.sw3{position:relative;width:112px;height:34px;border-radius:17px;background:#3a3350;border:1px solid var(--bd);display:grid;grid-template-columns:1fr 1fr 1fr;touch-action:none;cursor:pointer;transition:background .2s;user-select:none;-webkit-user-select:none}.sw3 b{z-index:2}.sw3 i{position:absolute;top:2px;left:41px;width:28px;height:28px;border-radius:50%;background:#e8dfc8;transition:left .2s;pointer-events:none}.sw3[data-v=n]{background:#2f5f9e}.sw3[data-v=n] i{left:2px}.sw3[data-v=t]{background:#b5403a}.sw3[data-v=t] i{left:80px}
 .sh[data-full]{max-height:92vh}
 
 .sh{max-height:var(--shmax,92vh);overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}.ov{touch-action:none;overscroll-behavior:none}body.slk{position:fixed;left:0;right:0;width:100%;overflow:hidden}
@@ -523,7 +523,7 @@ const TABS=[['own','Nos jeux'],['sale','À vendre'],['wish','Souhaits'],['friend
 const TABD=[['own','Mon armoire','JEU'],['stats','Stats','EN CHIFFRES'],['trade','Achat / Vente','JEU'],['friend','Chez des amis','JEU'],['ext','Extensions disponibles','À TROUVER']];
 let FCNT=null,TI=0,FP=0,FAG=0,FD=0,FW=false,FL=false,showFT=null,FI=0,S={games:[],players:[]},tab='own',asc=true,db=null,ref=null,ready=false,FT=[],PG=0,PK='',AS=null,TQ={pl:[],n:2,t:999,tg:[],m:'rand',o:0,L:[],out:0};
 const $=id=>document.getElementById(id);
-const APPV='2.7.2';
+const APPV='2.7.3';
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const td=()=>ymd(new Date());
 const nrm=t=>String(t==null?'':t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
