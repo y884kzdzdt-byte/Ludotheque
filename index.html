@@ -66,6 +66,13 @@
 
   const normInv=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
 
+/* Bibliothécaire : indisponible hors claude.ai, on grise ses boutons jusqu'à la V4.0. */
+(function(){const IDS=['bulk','xl','tsg','lbg','srq','lib','chq','ai'];let T=0;
+ const grey=()=>{T=0;IDS.forEach(id=>{const b=document.getElementById(id);if(!b||b.dataset.gr)return;b.dataset.gr='1';b.disabled=true;b.style.opacity='.45';b.title='Le bibliothécaire revient bientôt (V4.0).';const sm=document.createElement('small');sm.textContent=' · bientôt';sm.style.cssText='font-weight:400;opacity:.85';b.appendChild(sm)})};
+ const go=()=>{if(!T)T=requestAnimationFrame(grey)};
+ const start=()=>{try{new MutationObserver(go).observe(document.body,{childList:true,subtree:true});go()}catch(e){}};
+ if(document.body)start();else addEventListener('DOMContentLoaded',start)})();
+
   const CFG={"apiKey": "AIzaSyByqMUBpPanDSNxTnw8kRkSpZ0phm-m_QY", "authDomain": "ludotheque-a8a2a.firebaseapp.com", "projectId": "ludotheque-a8a2a", "storageBucket": "ludotheque-a8a2a.firebasestorage.app", "messagingSenderId": "308064189772", "appId": "1:308064189772:web:60c722b53a188cb93723e9"};
   const MK='ludoMode',lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},lsDel=k=>{try{localStorage.removeItem(k)}catch(e){}};
   let shP=null;
@@ -516,7 +523,7 @@ const TABS=[['own','Nos jeux'],['sale','À vendre'],['wish','Souhaits'],['friend
 const TABD=[['own','Mon armoire','JEU'],['stats','Stats','EN CHIFFRES'],['trade','Achat / Vente','JEU'],['friend','Chez des amis','JEU'],['ext','Extensions disponibles','À TROUVER']];
 let FCNT=null,TI=0,FP=0,FAG=0,FD=0,FW=false,FL=false,showFT=null,FI=0,S={games:[],players:[]},tab='own',asc=true,db=null,ref=null,ready=false,FT=[],PG=0,PK='',AS=null,TQ={pl:[],n:2,t:999,tg:[],m:'rand',o:0,L:[],out:0};
 const $=id=>document.getElementById(id);
-const APPV='2.7.1';
+const APPV='2.7.2';
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const td=()=>ymd(new Date());
 const nrm=t=>String(t==null?'':t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -3209,7 +3216,7 @@ init();
         :`<button class="btn" id="xlc" style="width:100%;margin-top:8px">🔗 Créer mon code ami</button>`)+`</div>`:'';
     if(CAN){const i=h.indexOf('<button class="btn" id="xmk"'),j=h.indexOf('<label style="margin-top:14px">');
       if(i>0&&j>i)h=h.slice(0,i)+live+`<details class="dtl" data-k="xl" ${WO.xl?'open':''}><summary>📜 Autre méthode : long code <span class="m">· ne se met pas à jour</span></summary>`+h.slice(i,j)+`</details>`+h.slice(j)}
-    else h=h.replace('<button class="btn" id="xmk"',live+'<button class="btn" id="xmk"');
+    else{const gn=(!CAN&&window.ludoAcct&&window.ludoAcct.guest)?'<div class="box" style="margin:12px 0 4px"><h3 style="margin-top:0">🔗 Code ami en direct</h3><div class="m">Le code court qui se met à jour tout seul demande un <b>compte</b> : voir « 👤 Compte » plus bas. Sans compte, utilise le long code ci-dessous.</div></div>':'';h=h.replace('<button class="btn" id="xmk"',(live||gn)+'<button class="btn" id="xmk"')}
     h=h.replace('placeholder="Colle ici le code reçu"','placeholder="Code ami (ex. AB3KP-7XQ2M) ou long code reçu"');
     h+=acctHTML();
     return h;
