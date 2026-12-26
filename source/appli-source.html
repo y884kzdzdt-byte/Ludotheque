@@ -416,7 +416,7 @@ const TABS=[['own','Nos jeux'],['sale','À vendre'],['wish','Souhaits'],['friend
 const TABD=[['own','Mon armoire','JEU'],['stats','Stats','EN CHIFFRES'],['trade','Achat / Vente','JEU'],['friend','Chez des amis','JEU'],['ext','Extensions disponibles','À TROUVER']];
 let FCNT=null,TI=0,FP=0,FAG=0,FD=0,FW=false,FL=false,showFT=null,FI=0,S={games:[],players:[]},tab='own',asc=true,db=null,ref=null,ready=false,FT=[],PG=0,PK='',AS=null,TQ={pl:[],n:2,t:999,tg:[],m:'rand',o:0,L:[],out:0};
 const $=id=>document.getElementById(id);
-const APPV='2.7.7';
+const APPV='2.7.8';
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const td=()=>ymd(new Date());
 const nrm=t=>String(t==null?'':t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -3056,7 +3056,7 @@ const tOpen=()=>$('ov').classList.contains('on');
 const tHome=async()=>{if(tOpen())close();if(tab!='own'){tab='own';render()}};
 const tStats=async()=>{if(tOpen())close();if(tab!='stats'){tab='stats';render()}};
 const tSet=k=>async()=>{if(!tOpen()){woodSheet();await tSl(450)}const b=$('sh').querySelector('[data-st="'+k+'"]');if(b&&!b.classList.contains('on'))b.click()};
-const tTab=k=>document.querySelector('.tab[data-t="'+k+'"]'),tSp=k=>$('sh').querySelector('.sp[data-sp="'+k+'"]');
+const tTab=k=>document.querySelector('.tab[data-t="'+k+'"]'),tSp=k=>$('sh').querySelector('.sp[data-sp="'+k+'"]'),tSt=k=>$('sh').querySelector('[data-st="'+k+'"]');
 const tSteps=()=>[
  {c:0,t:'Bienvenue dans ta ludothèque !',x:'Un petit tour en 3 parties : l’accueil, les stats et les réglages. Tu peux le quitter à tout moment.',go:tHome,mid:1,nx:'C’est parti'},
  {c:0,t:'Mon armoire',x:'Tous tes jeux. Appuie sur + pour en ajouter un. Touche une boîte pour ouvrir sa fiche.',go:tHome,el:()=>[tTab('own'),$('add')]},
@@ -3069,12 +3069,12 @@ const tSteps=()=>[
  {c:1,t:'Stats : le mur des records',x:'Partie la plus longue, joueur le plus victorieux, jeu le plus joué, mois record.',go:tStats,el:()=>[tBx(/records/i)]},
  {c:1,t:'Stats : les classements',x:'Victoires par joueur, jeux les plus joués et les mieux notés.',go:tStats,el:()=>[tBx(/^\W*joueurs/i),tBx(/plus joués/i),tBx(/mieux notés/i)]},
  {c:1,t:'Stats : à ressortir et prêts',x:'Les jeux qu’on n’a pas sortis depuis longtemps, et ceux que tu as prêtés.',go:tStats,el:()=>[tBx(/ressortir/i),tBx(/prêts en cours/i)]},
- {c:2,t:'La plaque',x:'Touche-la pour ouvrir les réglages : décors, thèmes, joueurs, données.',go:tHome,top:1,el:()=>[tTab('own'),$('mplq')]},
+ {c:2,t:'La plaque',x:'Touche-la pour ouvrir les réglages : décors, thèmes, joueurs, données.',go:tHome,top:1,anc:1,el:()=>[tTab('own'),$('mplq')]},
  {c:2,t:'Réglages : les joueurs',x:'« Notre famille » pour créer les joueurs de ton armoire (avatar, couleur, anniversaire), « Nos amis » pour ceux des autres armoires.',go:tSet('ap'),slow:1,el:()=>{const b=[...$('sh').querySelectorAll('button')].find(x=>/Notre famille/.test(x.textContent));return[b&&b.parentElement]}},
- {c:2,t:'Réglages : Apparence',x:'Décor, thèmes, essence de bois, matière de la plaque et effets visuels. Tu peux tout rétablir d’un bouton.',go:tSet('ap'),slow:1,el:()=>[tSp('ap')]},
- {c:2,t:'Réglages : Affichage',x:'Le tri par défaut et ce qu’on voit sur les boîtes de l’armoire.',go:tSet('af'),slow:1,el:()=>[tSp('af')]},
- {c:2,t:'Réglages : Bibliothécaire',x:()=>{const b=$('bulk');return 'Il complète en une fois ce qui manque dans ta ludothèque : tags, notes, infos, séries, extensions. Rien de ce que tu as saisi n’est écrasé.'+(b&&b.disabled?' Indisponible ici pour l’instant : il revient avec la V4.0.':'')},go:tSet('bb'),slow:1,el:()=>[tSp('bb')]},
- {c:2,t:'Réglages : Données',x:'Échange avec les amis, code ami en direct, compte, et sauvegarde : exporter, importer.',go:tSet('dn'),slow:1,el:()=>[tSp('dn')]},
+ {c:2,t:'Réglages : Apparence',x:'Décor, thèmes, essence de bois, matière de la plaque et effets visuels. Tu peux tout rétablir d’un bouton.',go:tSet('ap'),slow:1,el:()=>[tSt('ap'),tSp('ap')]},
+ {c:2,t:'Réglages : Affichage',x:'Le tri par défaut et ce qu’on voit sur les boîtes de l’armoire.',go:tSet('af'),slow:1,el:()=>[tSt('af'),tSp('af')]},
+ {c:2,t:'Réglages : Bibliothécaire',x:()=>{const b=$('bulk');return 'Il complète en une fois ce qui manque dans ta ludothèque : tags, notes, infos, séries, extensions. Rien de ce que tu as saisi n’est écrasé.'+(b&&b.disabled?' Indisponible ici pour l’instant : il revient avec la V4.0.':'')},go:tSet('bb'),slow:1,el:()=>[tSt('bb'),tSp('bb')]},
+ {c:2,t:'Réglages : Données',x:'Échange avec les amis, code ami en direct, compte, et sauvegarde : exporter, importer.',go:tSet('dn'),slow:1,el:()=>[tSt('dn'),tSp('dn')]},
  {c:2,t:'C’est parti !',x:'Pour revoir cette visite : Réglages, puis Données.',go:tHome,mid:1,nx:'Terminer'}
 ];
 function tEnd(){if(!TR)return;TR=null;const t=$('tour');if(t)t.remove();tMark();if(tOpen())close();if(tab!='own'){tab='own';render()}scrollTo(0,0)}
@@ -3097,8 +3097,8 @@ async function tShow(i){
   $('tqt').onclick=tEnd;$('tnx').onclick=()=>tShow(i+1);
   if($('tsk'))$('tsk').onclick=()=>{const j=TR.s.findIndex(x=>x.c>c);j<0?tEnd():tShow(j)};
   b.style.top=b.style.bottom='auto';const bh=b.offsetHeight,m=14,hit=y=>holes.some(h=>y<h.y+h.h+8&&y+bh>h.y-8);
-  let y;if(st.mid||!holes.length)y=(H-bh)/2;else{const h0=holes[0],below=h0.y+h0.h+16,above=h0.y-bh-16,bot=H-bh-m,top=m;
-    const cand=(h0.y+h0.h/2<H/2)?[below,bot,top,above]:[above,top,bot,below];y=cand.find(v=>v>=m&&v+bh<=H-m&&!hit(v));if(y==null){const ov=v=>holes.reduce((a,h)=>a+Math.max(0,Math.min(v+bh,h.y+h.h)-Math.max(v,h.y)),0);y=cand.filter(v=>v>=m&&v+bh<=H-m).sort((a,b)=>ov(a)-ov(b))[0];if(y==null)y=bot}}
+  let y;if(st.mid||!holes.length)y=(H-bh)/2;else{const h0=holes[Math.min(st.anc||0,holes.length-1)],below=h0.y+h0.h+16,above=h0.y-bh-16,bot=H-bh-m,top=m;
+    const cand=(h0.y+h0.h/2<H/2)?[below,above,bot,top]:[above,below,top,bot];y=cand.find(v=>v>=m&&v+bh<=H-m&&!hit(v));if(y==null){const ov=v=>holes.reduce((a,h)=>a+Math.max(0,Math.min(v+bh,h.y+h.h)-Math.max(v,h.y)),0);y=cand.filter(v=>v>=m&&v+bh<=H-m).sort((a,b)=>ov(a)-ov(b))[0];if(y==null)y=bot}}
   b.style.top=Math.round(y)+'px'}
 function tourAuto(){if(tSeen()||TR)return;let n=0;const iv=setInterval(()=>{n++;if(TR||tSeen()||n>60){clearInterval(iv);return}const g=$('lgn');if(g&&getComputedStyle(g).display!='none')return;if($('ov').classList.contains('on')||$('ov2').classList.contains('on'))return;clearInterval(iv);tourStart()},700)}
 addEventListener('keydown',e=>{if(!TR)return;if(e.key=='Escape'){e.preventDefault();tEnd()}else if(e.key=='Enter'||e.key=='ArrowRight'){e.preventDefault();tShow(TR.i+1)}},true);
