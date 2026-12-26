@@ -395,6 +395,10 @@ body.calm #cname[data-pl=orichalque],body.calm #mname[data-pl=orichalque]{animat
 .tsum .tmo{margin-left:auto;color:var(--mu);white-space:nowrap;flex:none}.tsum .tw{color:var(--ac);font-weight:700}.tsum .tav{display:inline-flex}.tsum .tav .pav{margin-right:0;border-color:#4a4062}.tsum .tav .pav+.pav{margin-left:-8px}
 #stg{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:2px 12px 12px;margin-bottom:8px}
 .rtl{font-size:19px;font-family:Georgia,serif}.tl2{line-height:1.25;padding:9px 6px}.tl2 small{display:block;font-size:11.5px;color:var(--mu);margin-top:2px}.tl2.on{border-color:var(--ac)}
+#tour{position:fixed;inset:0;z-index:100000;touch-action:none;-webkit-tap-highlight-color:transparent}#tsvg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tbub{position:absolute;left:14px;right:14px;max-width:420px;margin:0 auto;background:#28203a;color:#f6f0fb;border:2px solid #f0c864;border-radius:16px;padding:14px 16px 10px;box-shadow:0 8px 30px #000a;font-family:system-ui,-apple-system,sans-serif}
+.tbub .tch{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#bfb4d0;margin-bottom:4px}.tbub .tti{display:block;font-size:17px;color:#f0c864;font-family:Georgia,serif;margin-bottom:6px}.tbub .ttx{font-size:14px;line-height:1.45}
+.tbub .tbt{display:flex;align-items:center;gap:6px;margin-top:10px}.tbub .tbt button{border:0;background:none;color:#bfb4d0;font-size:13px;padding:8px 6px;cursor:pointer;font-family:inherit}.tbub .tbt .tnx{margin-left:auto;background:#ee7a6f;color:#fff;border-radius:10px;padding:9px 18px;font-size:14px;font-weight:600}
 </style></head><body><i class="lamp l" data-lp="tl"></i><i class="lamp r" data-lp="tr"></i><i class="lamp l m" data-lp="ml" style="display:none"></i><i class="lamp r m" data-lp="mr" style="display:none"></i>
 <h1>Notre ludothèque</h1><div class="sub" id="sub"></div><div id="alerts"></div>
 <div class="tabs" id="tabs"></div>
@@ -412,7 +416,7 @@ const TABS=[['own','Nos jeux'],['sale','À vendre'],['wish','Souhaits'],['friend
 const TABD=[['own','Mon armoire','JEU'],['stats','Stats','EN CHIFFRES'],['trade','Achat / Vente','JEU'],['friend','Chez des amis','JEU'],['ext','Extensions disponibles','À TROUVER']];
 let FCNT=null,TI=0,FP=0,FAG=0,FD=0,FW=false,FL=false,showFT=null,FI=0,S={games:[],players:[]},tab='own',asc=true,db=null,ref=null,ready=false,FT=[],PG=0,PK='',AS=null,TQ={pl:[],n:2,t:999,tg:[],m:'rand',o:0,L:[],out:0};
 const $=id=>document.getElementById(id);
-const APPV='2.7.5';
+const APPV='2.7.6';
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const td=()=>ymd(new Date());
 const nrm=t=>String(t==null?'':t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -446,6 +450,7 @@ async function init(){
         else if(S.games.length||S.players.length){ref.set(JSON.parse(JSON.stringify(S)))} },()=>{});
     })(),new Promise(r=>setTimeout(r,10000))]);
   }catch(e){}
+  setTimeout(tourAuto,400);
 }
 function render(){
   normAll();$('famrow').style.display='none';$('famb').textContent='👥 Familles d’amis';$('famb').style.visibility='hidden';$('wishrow').style.display='none';$('alerts').innerHTML=alertsHTML();
@@ -1171,7 +1176,7 @@ function woodSheet(){
 <div class="sp" data-sp="af" style="${(WO.tab||'ap')=='af'?'':'display:none'}"> <details class="dtl" data-k="s" ${WO.s?'open':''}><summary>📋 Tri par défaut</summary><label>Trier par</label><select id="dsk">${[...$('so').options].map(o=>`<option value="${o.value}">${esc(o.textContent)}</option>`).join('')}</select><label>Sens</label><select id="dsd"><option value="1">↑ Croissant</option><option value="0">↓ Décroissant</option></select><label>Badges (onglet Stats)</label><select id="dsb"><option value="def">Par défaut</option><option value="name">Par nom</option><option value="date">Obtenus récemment</option><option value="prog">Les plus proches</option></select></details>
  <details class="dtl" data-k="v" ${WO.v?'open':''}><summary>🔍 Affichage de l’armoire</summary><label>Vue (bouton loupe)</label><select id="dvw"><option value="0">Normale · 3 colonnes</option><option value="1">Compacte · 5 colonnes</option><option value="2">Grande · 2 colonnes</option></select><div class="m">Choix de départ sur cet appareil. Le bouton loupe permet de changer de vue à tout moment.</div><label>🕸 Jeux « pas joués depuis longtemps »</label><select id="ddu">${[[1,'1 mois'],[2,'2 mois'],[3,'3 mois'],[6,'6 mois'],[12,'1 an'],[24,'2 ans']].map(([m,l])=>`<option value="${m}">${l}</option>`).join('')}</select><div class="m">Un jeu est considéré comme oublié si sa dernière partie date de plus de ce délai (ou, s’il n’a jamais été joué, s’il a été ajouté depuis plus longtemps). C’est ce que montre le bouton 🕸 sous la recherche.</div></details></div>
 <div class="sp" data-sp="bb" style="${(WO.tab||'ap')=='bb'?'':'display:none'}"> <div class="lbw"><div class="m">Complète en une fois ce qui manque dans toute la ludothèque. Rien de ce que tu as déjà saisi n’est écrasé.</div>${LBK.map(([k,l])=>`<label class="ck2"><input type="checkbox" data-lb="${k}" ${lbOn()[k]?'checked':''}>${l}</label>`).join('')}<div class="m" id="lbn"></div><button class="btn" id="lbg" style="width:100%;margin-top:6px">🧙 Tout compléter</button><button class="btn s" id="lbs" style="width:100%;margin-top:6px;display:none">Arrêter</button><div class="m" id="lbm" style="margin-top:6px"></div></div></div>
-<div class="sp" data-sp="dn" style="${(WO.tab||'ap')=='dn'?'':'display:none'}"><div class="m" style="margin:10px 0 2px">🗓️ Ludothèque créée ${bornDate()?'le <b>'+new Date(bornDate()+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})+'</b>':'à l’ajout du premier jeu'} · date d’ajout du premier jeu à ta bibliothèque. Le thème d’anniversaire s’affiche la semaine qui précède cette date.</div> ${xHTML()}<details class="dtl" data-k="d" ${WO.d?'open':''}><summary>💾 Données</summary><div class="m">Sauvegarde ou restaure toute la ludothèque (jeux, parties, joueurs, badges, réglages).</div><div class="row" style="margin-top:8px"><button class="btn s" id="dex">Exporter (fichier)</button><button class="btn s" id="dcp">Copier</button></div><div class="row"><button class="btn s" id="dim">Importer un fichier</button><input type="file" id="dfi" accept=".json,application/json" style="display:none"></div><textarea id="dtx" rows="3" placeholder="…ou colle ici une sauvegarde" style="margin-top:8px"></textarea><button class="btn s" id="dpt" style="width:100%;margin-top:6px">Importer le texte collé</button><div class="m" id="dms"></div><button class="btn s" id="drs" style="width:100%;margin-top:10px">Réinitialiser les secrets (Easter eggs et leurs badges)</button></details><div style="text-align:center;font-size:10px;opacity:.5;margin-top:12px">Notre ludothèque · V${APPV}</div></div>
+<div class="sp" data-sp="dn" style="${(WO.tab||'ap')=='dn'?'':'display:none'}"><div class="m" style="margin:10px 0 2px">🗓️ Ludothèque créée ${bornDate()?'le <b>'+new Date(bornDate()+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})+'</b>':'à l’ajout du premier jeu'} · date d’ajout du premier jeu à ta bibliothèque. Le thème d’anniversaire s’affiche la semaine qui précède cette date.</div> ${xHTML()}<details class="dtl" data-k="d" ${WO.d?'open':''}><summary>💾 Données</summary><div class="m">Sauvegarde ou restaure toute la ludothèque (jeux, parties, joueurs, badges, réglages).</div><div class="row" style="margin-top:8px"><button class="btn s" id="dex">Exporter (fichier)</button><button class="btn s" id="dcp">Copier</button></div><div class="row"><button class="btn s" id="dim">Importer un fichier</button><input type="file" id="dfi" accept=".json,application/json" style="display:none"></div><textarea id="dtx" rows="3" placeholder="…ou colle ici une sauvegarde" style="margin-top:8px"></textarea><button class="btn s" id="dpt" style="width:100%;margin-top:6px">Importer le texte collé</button><div class="m" id="dms"></div><button class="btn s" id="drs" style="width:100%;margin-top:10px">Réinitialiser les secrets (Easter eggs et leurs badges)</button></details><button class="btn s" id="dtr" style="width:100%;margin-top:12px">🧭 Revoir la visite guidée</button><div style="text-align:center;font-size:10px;opacity:.5;margin-top:12px">Notre ludothèque · V${APPV}</div></div>
  ${qclue(3,1)}
  <button class="btn s" id="wx" style="width:100%;margin-top:10px">Fermer</button>`);
   $('sh').querySelectorAll('details[data-k]').forEach(d=>d.ontoggle=()=>{WO[d.dataset.k]=d.open});xBind();
@@ -1212,7 +1217,7 @@ function woodSheet(){
  $('dim').onclick=()=>$('dfi').click();
  $('dfi').onchange=()=>{const f=$('dfi').files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$('dtx').value=r.result;imp(r.result)};r.readAsText(f)};
  $('dpt').onclick=()=>imp($('dtx').value.trim());
- $('drs').onclick=()=>{if(!$('drs').dataset.c){$('drs').dataset.c=1;$('drs').textContent='Sûr ? Appuie encore pour confirmer';return}
+ $('dtr').onclick=()=>tourStart();$('drs').onclick=()=>{if(!$('drs').dataset.c){$('drs').dataset.c=1;$('drs').textContent='Sûr ? Appuie encore pour confirmer';return}
   ['chat','ballon','herisson','bonhomme','sapin','ballons','egg3','egg6','egg9','egg12','jackpot','konami','noct','crit20','fail1','cupidon','sante','artificier','sherlock'].forEach(k=>{if(S.bg)delete S.bg[k]});['eggs','hunt','crit','cat','ball','hedge','gl','snm','tre','bal','jackpot','konami','noct','crit20','fail1','cup','sante','art','qs','sher'].forEach(k=>delete S[k]);if(S.decor=='sherlock')S.decor='auto';if(S.room=='f')S.room='a';save();render();msg('Secrets réinitialisés.');$('drs').textContent='Réinitialiser les secrets (Easter eggs et leurs badges)';delete $('drs').dataset.c};
  $('wx').onclick=close;
 }
@@ -3042,5 +3047,61 @@ function pull(upd){
 }
 
 ['fiche','seriesSheet','form','partie','famSheet','soireeSheet','joueurs','amis','famEdit','famNew','woodSheet','tagSheet','tagPick'].forEach(n=>{const f=window[n];if(typeof f!='function')return;window[n]=function(...a){if(!NAV.replay){const k=n+'|'+(typeof a[0]=='object'?'':a[0]),on=$('ov').classList.contains('on'),e={key:k,fn:()=>window[n](...a)};if(!on)NAV.st=[e];else{const t=NAV.st[NAV.st.length-1];if(t&&t.key==k)NAV.st[NAV.st.length-1]=e;else NAV.st.push(e)}}NAV.tr++;try{return f.apply(this,a)}finally{NAV.tr--}}});
+/* ===== Visite guidée (3 chapitres) ===== */
+const TOURK='ludoTour',tSeen=()=>{try{return localStorage.getItem(TOURK)=='1'}catch(e){return true}},tMark=()=>{try{localStorage.setItem(TOURK,'1')}catch(e){}};
+let TR=null;
+const tSl=ms=>new Promise(r=>setTimeout(r,ms)),TCH=['Accueil','Stats','Réglages'];
+const tBx=re=>[...document.querySelectorAll('.box')].find(x=>!x.closest('#sh,#sh2,#ov,#ov2')&&x.querySelector('h3')&&re.test(x.querySelector('h3').textContent));
+const tOpen=()=>$('ov').classList.contains('on');
+const tHome=async()=>{if(tOpen())close();if(tab!='own'){tab='own';render()}};
+const tStats=async()=>{if(tOpen())close();if(tab!='stats'){tab='stats';render()}};
+const tSet=k=>async()=>{if(!tOpen()){woodSheet();await tSl(450)}const b=$('sh').querySelector('[data-st="'+k+'"]');if(b&&!b.classList.contains('on'))b.click()};
+const tTab=k=>document.querySelector('.tab[data-t="'+k+'"]'),tSp=k=>$('sh').querySelector('.sp[data-sp="'+k+'"]');
+const tSteps=()=>[
+ {c:0,t:'Bienvenue dans ta ludothèque !',x:'Un petit tour en 3 parties : l’accueil, les stats et les réglages. Tu peux le quitter à tout moment.',go:tHome,mid:1,nx:'C’est parti'},
+ {c:0,t:'Mon armoire',x:'Tous tes jeux. Appuie sur + pour en ajouter un. Touche une boîte pour ouvrir sa fiche.',go:tHome,el:()=>[tTab('own'),$('add')]},
+ {c:0,t:'Ce soir ?',x:'La roue choisit un jeu selon qui joue, le temps dispo et ton envie.',go:tHome,el:()=>[$('tonight')]},
+ {c:0,t:'Chez des amis',x:'Compare ton armoire à celle d’un ami. Avec un code ami, il te montre la sienne en direct (compte requis).',go:tHome,el:()=>[tTab('friend')]},
+ {c:0,t:'Extensions disponibles',x:'Les extensions de tes jeux, à renseigner au même titre que les jeux.',go:tHome,el:()=>[tTab('ext')]},
+ {c:0,t:'Achat / Vente',x:'Tes envies d’achat, et les jeux que tu mets en vente.',go:tHome,el:()=>[tTab('trade')]},
+ {c:1,t:'Stats : les chiffres',x:'En haut : le nombre de jeux, de parties, les heures de jeu et les jeux jamais joués. Dessous, la Rétrospective : le film de votre année ludique.',go:tStats,el:()=>{const l=[...document.querySelectorAll('#stats *')].find(x=>!x.children.length&&/jamais joués/.test(x.textContent));return[l&&l.closest('.box'),tBx(/rétrospective/i)]}},
+ {c:1,t:'Stats : les badges',x:'91 médailles à débloquer. Les plus proches sont en tête ; touche une médaille pour savoir comment l’obtenir.',go:tStats,el:()=>[tBx(/badges/i)]},
+ {c:1,t:'Stats : le mur des records',x:'Partie la plus longue, joueur le plus victorieux, jeu le plus joué, mois record.',go:tStats,el:()=>[tBx(/records/i)]},
+ {c:1,t:'Stats : les classements',x:'Victoires par joueur, jeux les plus joués et les mieux notés.',go:tStats,el:()=>[tBx(/^\W*joueurs/i),tBx(/plus joués/i),tBx(/mieux notés/i)]},
+ {c:1,t:'Stats : à ressortir et prêts',x:'Les jeux qu’on n’a pas sortis depuis longtemps, et ceux que tu as prêtés.',go:tStats,el:()=>[tBx(/ressortir/i),tBx(/prêts en cours/i)]},
+ {c:2,t:'La plaque',x:'Touche-la pour ouvrir les réglages : décors, thèmes, joueurs, données.',go:tHome,el:()=>[$('mplq')]},
+ {c:2,t:'Réglages : les joueurs',x:'« Notre famille » pour créer les joueurs de ton armoire (avatar, couleur, anniversaire), « Nos amis » pour ceux des autres armoires.',go:tSet('ap'),slow:1,el:()=>{const b=[...$('sh').querySelectorAll('button')].find(x=>/Notre famille/.test(x.textContent));return[b&&b.parentElement]}},
+ {c:2,t:'Réglages : Apparence',x:'Décor, thèmes, essence de bois, matière de la plaque et effets visuels. Tu peux tout rétablir d’un bouton.',go:tSet('ap'),slow:1,el:()=>[tSp('ap')]},
+ {c:2,t:'Réglages : Affichage',x:'Le tri par défaut et ce qu’on voit sur les boîtes de l’armoire.',go:tSet('af'),slow:1,el:()=>[tSp('af')]},
+ {c:2,t:'Réglages : Bibliothécaire',x:()=>{const b=$('bulk');return 'Il complète en une fois ce qui manque dans ta ludothèque : tags, notes, infos, séries, extensions. Rien de ce que tu as saisi n’est écrasé.'+(b&&b.disabled?' Indisponible ici pour l’instant : il revient avec la V4.0.':'')},go:tSet('bb'),slow:1,el:()=>[tSp('bb')]},
+ {c:2,t:'Réglages : Données',x:'Échange avec les amis, code ami en direct, compte, et sauvegarde : exporter, importer.',go:tSet('dn'),slow:1,el:()=>[tSp('dn')]},
+ {c:2,t:'C’est parti !',x:'Pour revoir cette visite : Réglages, puis Données.',go:tHome,mid:1,nx:'Terminer'}
+];
+function tEnd(){if(!TR)return;TR=null;const t=$('tour');if(t)t.remove();tMark();if(tOpen())close();if(tab!='own'){tab='own';render()}scrollTo(0,0)}
+function tourStart(){if(TR)return;if(tOpen())close();TR={s:tSteps(),i:0,k:0};const d=document.createElement('div');d.id='tour';d.innerHTML='<svg id="tsvg"></svg><div class="tbub" id="tbub"></div>';document.body.appendChild(d);tShow(0)}
+async function tShow(i){
+  if(!TR)return;if(i>=TR.s.length)return tEnd();const st=TR.s[i],tok=++TR.k;TR.i=i;
+  await st.go();await tSl(st.slow?220:150);if(!TR||tok!==TR.k)return;
+  let els=st.el?st.el().filter(Boolean):[];
+  if(st.el&&!els.length){TR.s.splice(i,1);return tShow(i)}
+  const H=innerHeight,W=innerWidth,inSh=els[0]&&els[0].closest('#sh');
+  if(els[0]){const e=els[0],r=e.getBoundingClientRect();
+    if(inSh){const sh=$('sh'),sr=sh.getBoundingClientRect();if(r.top<sr.top+20||r.top>sr.bottom-120)sh.scrollTop+=r.top-(sr.top+90)}
+    else if(r.top<70||(r.bottom>H-70&&r.height<H-190)||r.height>=H-190&&(r.top<70||r.top>200)){scrollBy({top:r.top-110,behavior:'instant'})}
+    await tSl(120);if(!TR||tok!==TR.k)return}
+  const holes=els.map(e=>{const r=e.getBoundingClientRect(),x=Math.max(4,r.left-4),y=Math.max(4,r.top-4),X=Math.min(W-4,r.right+4),Y=Math.min(H-4,r.bottom+4);return{x,y,w:X-x,h:Y-y}}).filter(h=>h.w>8&&h.h>8);
+  const sv=$('tsvg');sv.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  sv.innerHTML=`<defs><mask id="tmk"><rect width="${W}" height="${H}" fill="#fff"/>${holes.map(h=>`<rect x="${h.x}" y="${h.y}" width="${h.w}" height="${h.h}" rx="14" fill="#000"/>`).join('')}</mask></defs><rect width="${W}" height="${H}" fill="rgba(0,0,0,.7)" mask="url(#tmk)"/>${holes.map(h=>`<rect x="${h.x}" y="${h.y}" width="${h.w}" height="${h.h}" rx="14" fill="none" stroke="#f0c864" stroke-width="3"/>`).join('')}`;
+  const c=st.c,inC=TR.s.filter(x=>x.c==c),n=inC.indexOf(st)+1,last=i==TR.s.length-1,b=$('tbub');
+  b.innerHTML=`<div class="tch">${TCH[c]} · ${n}/${inC.length}</div><b class="tti">${esc(st.t)}</b><div class="ttx">${esc(typeof st.x=='function'?st.x():st.x)}</div><div class="tbt"><button id="tqt">Passer</button>${c<2&&!st.mid?'<button id="tsk">Chapitre suivant ›</button>':''}<button class="tnx" id="tnx">${st.nx||(last?'Terminer':'Suivant')}</button></div>`;
+  $('tqt').onclick=tEnd;$('tnx').onclick=()=>tShow(i+1);
+  if($('tsk'))$('tsk').onclick=()=>{const j=TR.s.findIndex(x=>x.c>c);j<0?tEnd():tShow(j)};
+  b.style.top=b.style.bottom='auto';const bh=b.offsetHeight,m=14,hit=y=>holes.some(h=>y<h.y+h.h+8&&y+bh>h.y-8);
+  let y;if(st.mid||!holes.length)y=(H-bh)/2;else{const h0=holes[0],below=h0.y+h0.h+16,above=h0.y-bh-16,bot=H-bh-m,top=m;
+    const cand=(h0.y+h0.h/2<H/2)?[below,bot,top,above]:[above,top,bot,below];y=cand.find(v=>v>=m&&v+bh<=H-m&&!hit(v));if(y==null)y=bot}
+  b.style.top=Math.round(y)+'px'}
+function tourAuto(){if(tSeen()||TR)return;let n=0;const iv=setInterval(()=>{n++;if(TR||tSeen()||n>60){clearInterval(iv);return}const g=$('lgn');if(g&&getComputedStyle(g).display!='none')return;if($('ov').classList.contains('on')||$('ov2').classList.contains('on'))return;clearInterval(iv);tourStart()},700)}
+addEventListener('keydown',e=>{if(!TR)return;if(e.key=='Escape'){e.preventDefault();tEnd()}else if(e.key=='Enter'||e.key=='ArrowRight'){e.preventDefault();tShow(TR.i+1)}},true);
+let tRz=0;addEventListener('resize',()=>{if(!TR)return;clearTimeout(tRz);tRz=setTimeout(()=>TR&&tShow(TR.i),250)});
 init();
 </script></body></html>
