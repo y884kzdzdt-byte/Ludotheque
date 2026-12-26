@@ -516,7 +516,7 @@ const TABS=[['own','Nos jeux'],['sale','À vendre'],['wish','Souhaits'],['friend
 const TABD=[['own','Mon armoire','JEU'],['stats','Stats','EN CHIFFRES'],['trade','Achat / Vente','JEU'],['friend','Chez des amis','JEU'],['ext','Extensions disponibles','À TROUVER']];
 let FCNT=null,TI=0,FP=0,FAG=0,FD=0,FW=false,FL=false,showFT=null,FI=0,S={games:[],players:[]},tab='own',asc=true,db=null,ref=null,ready=false,FT=[],PG=0,PK='',AS=null,TQ={pl:[],n:2,t:999,tg:[],m:'rand',o:0,L:[],out:0};
 const $=id=>document.getElementById(id);
-const APPV='2.7.9';
+const APPV='2.7.10';
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const td=()=>ymd(new Date());
 const nrm=t=>String(t==null?'':t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -605,7 +605,7 @@ function render(){
 }
 const NAV={st:[],replay:0,tr:0};
 const XC=f=>`<div class="xcw">${f=='close'&&NAV.tr&&NAV.st.length>1?'<button type="button" class="xb" aria-label="Retour" title="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>':''}<button type="button" class="xc" aria-label="Fermer" data-xc="${f}">✕</button></div>`;
-function open(h){const fresh=!$('ov').classList.contains('on');delete $('sh').dataset.full;delete $('sh').dataset.nb;$('sh').className='sh'+(NAV.tr&&NAV.st.length>1?' hb':'');$('sh').innerHTML=XC('close')+h;if(fresh)$('sh').scrollTop=0;$('ov').classList.add('on');if(fresh)$('sh').scrollTop=0}
+function open(h){const fresh=!$('ov').classList.contains('on');$('sh').style.minHeight='';delete $('sh').dataset.full;delete $('sh').dataset.nb;$('sh').className='sh'+(NAV.tr&&NAV.st.length>1?' hb':'');$('sh').innerHTML=XC('close')+h;if(fresh)$('sh').scrollTop=0;$('ov').classList.add('on');if(fresh)$('sh').scrollTop=0}
 function close(){NAV.st=[];$('sh').scrollTop=0;$('ov').classList.remove('on');$('sh').scrollTop=0}
 {const fo=form,pa=partie;form=function(){const r=fo.apply(this,arguments);$('sh').dataset.nb='1';return r};partie=function(){const r=pa.apply(this,arguments);$('sh').dataset.nb='1';return r};const ff=fiche,fs=seriesSheet;fiche=function(){const r=ff.apply(this,arguments);$('sh').dataset.full='1';$('sh').scrollTop=0;return r};seriesSheet=function(){const r=fs.apply(this,arguments);$('sh').dataset.full='1';$('sh').scrollTop=0;return r}}
 (()=>{let y=0,lk=false;const ovs=[$('ov'),$('ov2')],sync=()=>{const on=ovs.some(o=>o&&o.classList.contains('on'));
@@ -3076,7 +3076,7 @@ function tonight(){
   <div class="mach"><div class="win"><div class="reel" id="reel"><div class="it" style="transform:translateY(50px)">Tire la manette</div></div></div>
   <div class="lev"><div class="stick"></div><div class="knob" id="knob"></div></div></div>
   <div class="cap" id="cap">✨ Tire la manette pour piocher un jeu</div><div class="m" id="pc" style="text-align:center;margin-bottom:8px"></div><div id="res"></div>`);
-  $('sh').classList.add('slot');
+  $('sh').classList.add('slot');$('sh').style.minHeight='var(--shmax,92vh)';
   {const m=document.querySelector('.mach');m.style.cssText=woodVars(PW[wIdx()]);m.querySelectorAll('.bb').forEach(x=>x.remove());const W=m.offsetWidth,H=m.offsetHeight,o=9,pts=[],nx=Math.max(4,Math.round((W-2*o)/20)),ny=Math.max(3,Math.round((H-2*o)/20));
     for(let i=0;i<nx;i++)pts.push([o+(W-2*o)*i/nx,o]);for(let i=0;i<ny;i++)pts.push([W-o,o+(H-2*o)*i/ny]);for(let i=0;i<nx;i++)pts.push([W-o-(W-2*o)*i/nx,H-o]);for(let i=0;i<ny;i++)pts.push([o,H-o-(H-2*o)*i/ny]);
     pts.forEach(([x,y],i)=>{const b=document.createElement('i');b.className='bb '+(i%2?'e':'o');b.style.cssText=`left:${x-3.5}px;top:${y-3.5}px`;m.appendChild(b)})}
