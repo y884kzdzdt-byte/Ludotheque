@@ -43,12 +43,21 @@
     const isObj=v=>v&&typeof v=='object'&&!Array.isArray(v);
     const uniqBy=(a,b,k)=>{const m=new Map();[...a,...b].forEach(x=>{const key=k(x);if(!m.has(key))m.set(key,x)});return[...m.values()]};
     const mergeGame=(o,r)=>{const out={...r,...o};Object.keys(out).forEach(k=>{if(isObj(o[k])&&isObj(r[k]))out[k]={...r[k],...o[k]}});out.plays=uniqBy(o.plays||[],r.plays||[],p=>p&&p.i?'i'+p.i:JSON.stringify(p));if(o.ext||r.ext)out.ext=uniqBy(o.ext||[],r.ext||[],e=>e&&(e.id||e.name));return out};
+    /* Suppressions : liste « supprimés » (g jeux, pl joueurs, p parties, e extensions). Valeur > 0 = supprimé le ..., < 0 = réapparu le ... ; la plus récente gagne. */
+    const dk=t=>{let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return 'h'+(h>>>0).toString(36)};
+    const pk=p=>p&&p.i?'i'+p.i:dk(JSON.stringify(p));
+    const mdel=(a,b)=>{const o={};['g','pl','p','e'].forEach(t=>{const x=(a&&a[t])||{},y=(b&&b[t])||{},m={};new Set([...Object.keys(x),...Object.keys(y)]).forEach(k=>{const u=x[k]||0,v=y[k]||0;m[k]=Math.abs(u)>=Math.abs(v)?u:v});o[t]=m});return o};
+    const applyDel=out=>{const D=out.del;if(!D)return out;const dead=(t,k)=>((D[t]||{})[k]||0)>0;
+      out.games=(out.games||[]).filter(g=>!dead('g',g.id)).map(g=>{if(Array.isArray(g.plays))g.plays=g.plays.filter(p=>!dead('p',g.id+'/'+pk(p)));if(Array.isArray(g.ext))g.ext=g.ext.filter(e=>!dead('e',g.id+'/'+(e.id||e.name)));return g});
+      if(Array.isArray(out.players))out.players=out.players.filter(n=>!dead('pl',n));
+      ['pi','bd'].forEach(f=>{if(out[f]&&typeof out[f]=='object')Object.keys(out[f]).forEach(n=>{if(dead('pl',n))delete out[f][n]})});return out};
     const mergeState=(o,r)=>{const out={...r,...o};for(const k of Object.keys(r)){if(!(k in o))continue;const a=o[k],b=r[k];
       if(k=='games'){const m=new Map((b||[]).map(g=>[g.id,g])),ids=new Set((a||[]).map(g=>g.id));out.games=(a||[]).map(g=>m.has(g.id)?mergeGame(g,m.get(g.id)):g);(b||[]).forEach(g=>{if(!ids.has(g.id))out.games.push(g)})}
       else if(Array.isArray(a)&&Array.isArray(b))out[k]=uniqBy(a,b,x=>isObj(x)&&x.id!=null?'i'+x.id:JSON.stringify(x));
+      else if(k=='del')out.del=mdel(a,b);
       else if(isObj(a)&&isObj(b))out[k]={...b,...a}}
-      delete out.rv;return out};
-    window.__mergeState=mergeState;
+      applyDel(out);delete out.rv;return out};
+    window.__mergeState=mergeState;window.__dk=pk;
     let lastRv=null,myRv=-1;
     return{doc:p=>{const r=fs.doc(statePath);return{
       seen:rv=>{lastRv=rv||0},
