@@ -399,6 +399,7 @@ body.calm #cname[data-pl=orichalque],body.calm #mname[data-pl=orichalque]{animat
 .tbub{position:absolute;left:14px;right:14px;max-width:420px;margin:0 auto;background:#28203a;color:#f6f0fb;border:2px solid #f0c864;border-radius:16px;padding:14px 16px 10px;box-shadow:0 8px 30px #000a;font-family:system-ui,-apple-system,sans-serif}
 .tbub .tch{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#bfb4d0;margin-bottom:4px}.tbub .tti{display:block;font-size:17px;color:#f0c864;font-family:Georgia,serif;margin-bottom:6px}.tbub .ttx{font-size:14px;line-height:1.45}
 .tbub .tbt{display:flex;align-items:center;gap:6px;margin-top:10px}.tbub .tbt button{border:0;background:none;color:#bfb4d0;font-size:13px;padding:8px 6px;cursor:pointer;font-family:inherit}.tbub .tbt .tnx{margin-left:auto;background:#ee7a6f;color:#fff;border-radius:10px;padding:9px 18px;font-size:14px;font-weight:600}
+#wx,#cx,#fec,#rx,#tback,#fc,#src{background:#c0392b!important;border-color:#c0392b!important;color:#fff!important;font-weight:600}
 </style></head><body><i class="lamp l" data-lp="tl"></i><i class="lamp r" data-lp="tr"></i><i class="lamp l m" data-lp="ml" style="display:none"></i><i class="lamp r m" data-lp="mr" style="display:none"></i>
 <h1>Notre ludothèque</h1><div class="sub" id="sub"></div><div id="alerts"></div>
 <div class="tabs" id="tabs"></div>
@@ -416,7 +417,7 @@ const TABS=[['own','Nos jeux'],['sale','À vendre'],['wish','Souhaits'],['friend
 const TABD=[['own','Mon armoire','JEU'],['stats','Stats','EN CHIFFRES'],['trade','Achat / Vente','JEU'],['friend','Chez des amis','JEU'],['ext','Extensions disponibles','À TROUVER']];
 let FCNT=null,TI=0,FP=0,FAG=0,FD=0,FW=false,FL=false,showFT=null,FI=0,S={games:[],players:[]},tab='own',asc=true,db=null,ref=null,ready=false,FT=[],PG=0,PK='',AS=null,TQ={pl:[],n:2,t:999,tg:[],m:'rand',o:0,L:[],out:0};
 const $=id=>document.getElementById(id);
-const APPV='2.7.8';
+const APPV='2.7.9';
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const td=()=>ymd(new Date());
 const nrm=t=>String(t==null?'':t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
