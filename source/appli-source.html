@@ -391,6 +391,10 @@ body.calm #cname[data-pl=orichalque],body.calm #mname[data-pl=orichalque]{animat
 .ptq .ptqh{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px;border-radius:50%;background:radial-gradient(#f0c869,#8a6516);box-shadow:0 0 0 3px #3a2a18}
 .ptqr{font-weight:700;font-size:18px;margin-top:6px;min-height:34px}
 .ptqr .pav{vertical-align:middle;margin-right:6px}
+.tsum{display:flex;align-items:center;gap:8px;width:100%;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:8px 12px;color:var(--tx);font-size:14px;cursor:pointer;margin:8px 0;text-align:left}
+.tsum .tmo{margin-left:auto;color:var(--mu);white-space:nowrap;flex:none}.tsum .tw{color:var(--ac);font-weight:700}.tsum .tav{display:inline-flex}.tsum .tav .pav{margin-right:0;border-color:#4a4062}.tsum .tav .pav+.pav{margin-left:-8px}
+#stg{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:2px 12px 12px;margin-bottom:8px}
+.rtl{font-size:19px;font-family:Georgia,serif}.tl2{line-height:1.25;padding:9px 6px}.tl2 small{display:block;font-size:11.5px;color:var(--mu);margin-top:2px}.tl2.on{border-color:var(--ac)}
 </style></head><body><i class="lamp l" data-lp="tl"></i><i class="lamp r" data-lp="tr"></i><i class="lamp l m" data-lp="ml" style="display:none"></i><i class="lamp r m" data-lp="mr" style="display:none"></i>
 <h1>Notre ludothèque</h1><div class="sub" id="sub"></div><div id="alerts"></div>
 <div class="tabs" id="tabs"></div>
@@ -408,7 +412,7 @@ const TABS=[['own','Nos jeux'],['sale','À vendre'],['wish','Souhaits'],['friend
 const TABD=[['own','Mon armoire','JEU'],['stats','Stats','EN CHIFFRES'],['trade','Achat / Vente','JEU'],['friend','Chez des amis','JEU'],['ext','Extensions disponibles','À TROUVER']];
 let FCNT=null,TI=0,FP=0,FAG=0,FD=0,FW=false,FL=false,showFT=null,FI=0,S={games:[],players:[]},tab='own',asc=true,db=null,ref=null,ready=false,FT=[],PG=0,PK='',AS=null,TQ={pl:[],n:2,t:999,tg:[],m:'rand',o:0,L:[],out:0};
 const $=id=>document.getElementById(id);
-const APPV='2.7.4';
+const APPV='2.7.5';
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const td=()=>ymd(new Date());
 const nrm=t=>String(t==null?'':t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -428,7 +432,7 @@ let SQ=Promise.resolve(),SQP=false;
 const LD=v=>{try{if(v===undefined)return localStorage.getItem('ludoDirty')=='1';if(v)localStorage.setItem('ludoDirty','1');else localStorage.removeItem('ludoDirty')}catch(e){}return false};
 function remoteSave(){if(SQP)return SQ;SQP=true;SQ=SQ.then(async()=>{SQP=false;SAVING++;LASTSAVE=Date.now();LD(1);try{const m=await ref.set(JSON.parse(JSON.stringify(S)));LD(0);if(m&&m.merged)adopt(m.merged)}catch(e){console.error(e)}finally{SAVING--;LASTSAVE=Date.now()}});return SQ}
 try{addEventListener('online',()=>{if(ref&&LD())save()})}catch(e){}
-function adopt(d){const oldG=new Map((S.games||[]).map(x=>[x.id,x]));S={games:d.games||[],players:d.players||[],bg:d.bg||{},rec:d.rec||{},fams:d.fams,soiree:d.soiree,wood:d.wood,homeName:d.homeName,sr:d.sr,spins:d.spins,retro:d.retro,decor:d.decor,room:d.room,ru:d.ru,ruA:d.ruA,dev:d.dev,rc:d.rc,born:d.born,calm:d.calm,mute:d.mute,thOff:d.thOff,defSort:d.defSort,cat:d.cat,ball:d.ball,hedge:d.hedge,snm:d.snm,tre:d.tre,bal:d.bal,gl:d.gl,bsort:d.bsort,dust:d.dust,eggs:d.eggs,hunt:d.hunt,jackpot:d.jackpot,crit:d.crit,lib:d.lib,sqd:d.sqd,die:d.die,bd:d.bd,pi:d.pi,free:d.free,konami:d.konami,noct:d.noct,cup:d.cup,sante:d.sante,art:d.art,crit20:d.crit20,fail1:d.fail1,plk:d.plk,plkS:d.plkS,xmig:d.xmig,qs:d.qs,sher:d.sher,sett:d.sett,xname:d.xname};S.games=S.games.map(n=>{const o=oldG.get(n.id);if(!o)return n;Object.keys(o).forEach(k=>{if(!(k in n))delete o[k]});Object.assign(o,n);return o});if(seedFams())save();render()}
+function adopt(d){const oldG=new Map((S.games||[]).map(x=>[x.id,x]));S={games:d.games||[],players:d.players||[],bg:d.bg||{},rec:d.rec||{},fams:d.fams,soiree:d.soiree,wood:d.wood,homeName:d.homeName,sr:d.sr,spins:d.spins,retro:d.retro,decor:d.decor,room:d.room,ru:d.ru,ruA:d.ruA,dev:d.dev,rc:d.rc,born:d.born,calm:d.calm,fast:d.fast,mute:d.mute,thOff:d.thOff,defSort:d.defSort,cat:d.cat,ball:d.ball,hedge:d.hedge,snm:d.snm,tre:d.tre,bal:d.bal,gl:d.gl,bsort:d.bsort,dust:d.dust,eggs:d.eggs,hunt:d.hunt,jackpot:d.jackpot,crit:d.crit,lib:d.lib,sqd:d.sqd,die:d.die,bd:d.bd,pi:d.pi,free:d.free,konami:d.konami,noct:d.noct,cup:d.cup,sante:d.sante,art:d.art,crit20:d.crit20,fail1:d.fail1,plk:d.plk,plkS:d.plkS,xmig:d.xmig,qs:d.qs,sher:d.sher,sett:d.sett,xname:d.xname};S.games=S.games.map(n=>{const o=oldG.get(n.id);if(!o)return n;Object.keys(o).forEach(k=>{if(!(k in n))delete o[k]});Object.assign(o,n);return o});if(seedFams())save();render()}
 
 function applyDefSort(){const d=S.defSort;if(d&&d.k){$('so').value=d.k;asc=d.d!==false;$('dir').textContent=asc?'↑':'↓'}}
 async function init(){
@@ -1163,7 +1167,7 @@ function woodSheet(){
    ${decoOrder().map(([k,,lab])=>{const d=DECOS[k];return `<div class="wd thm ${S.decor==k?'on':''}" role="button" tabindex="0" data-dc="${k}"><span class="sw" style="display:grid;place-items:center;background:#3a2a1c">${DICON[k]||''}</span><span><b>${esc(d.n)}</b><br><span class="m">${esc(lab)}${S.decor==k?' · <b style="color:var(--ac)">choisi</b>':''}</span></span><span class="thc"><input type="checkbox" data-th="${k}" aria-label="Thème actif automatiquement : ${esc(d.n)}" ${(S.thOff||{})[k]?'':'checked'}></span></div>`}).join('')}</details>
   <details class="dtl" data-k="w" ${WO.w?'open':''}><summary style="cursor:pointer;font-weight:600">🪵 Essence de l’armoire <span class="m">· ${PW[cur][3][0].toUpperCase()+PW[cur][3].slice(1)}</span></summary>${PWO.map(i=>{const T=PW[i];return `<button class="wd ${i==cur?'on':''}" data-w="${i}"><span class="sw" style="background:linear-gradient(90deg,${woodC(T,50)},${woodC(T,30)},${woodC(T,16)})"></span><span><b>${T[3][0].toUpperCase()+T[3].slice(1)}</b><br><span class="m">${T[4]}</span></span><span>${i==cur?'✓':''}</span></button>`}).join('')}</details>
   <details class="dtl" data-k="p" ${WO.p?'open':''}><summary style="cursor:pointer;font-weight:600">🏅 Matière de la plaque <span class="m">· ${plkName()}</span></summary><div class="m">La plaque évolue avec tes badges (${bdCount()} obtenus). Choisis parmi celles déjà gagnées.</div>${PLT.map(([n,t,c],i)=>{const ok=i<=plkMax();return `<button class="wd ${plkName()==n?'on':''}" data-pk="${i}" ${ok?'':'disabled style="opacity:.45"'}><span class="sw" style="background:${c};border-radius:6px"></span><span><b>${n}</b><br><span class="m">${ok?(i==plkMax()?'Ta plus haute plaque':'Obtenue'):'🔒 dès '+t+' badges'}</span></span><span>${plkName()==n?'✓':''}</span></button>`}).join('')}<div class="m" style="margin:10px 0 4px">Plaques de décor</div>${PLS.filter(x=>x[1]!='f'||S.sher||devOn()).map(([n,k,c,r])=>{const ok=plsOk(k);return `<button class="wd ${plkName()==n?'on':''}" data-ps="${n}" ${ok?'':'disabled style="opacity:.45"'}><span class="sw" style="background:${c};border-radius:6px"></span><span><b>${n}</b><br><span class="m">${ok?'Obtenue':'🔒 en débloquant '+r}</span></span><span>${plkName()==n?'✓':''}</span></button>`}).join('')}</details>
- <details class="dtl" data-k="a" ${WO.a?'open':''}><summary>✨ Effets visuels</summary><label class="ck2"><input type="checkbox" id="calm" ${S.calm?'checked':''}>Effets calmes (sans clignotement, neige ni confettis)</label><label class="ck2"><input type="checkbox" id="mute" ${S.mute?'checked':''}>Couper les sons</label><div class="m">Le réglage « réduire les animations » de ton téléphone est aussi respecté.</div></details><button class="btn s" id="arst" style="width:100%;margin-top:14px">↺ Rétablir l’apparence par défaut</button><div class="m" id="arsm" style="margin-top:4px">Salon doré vert, thème automatique, essence et plaque d’origine, lampes allumées. Le nom, le dé et les effets calmes ne changent pas.</div></div>
+ <details class="dtl" data-k="a" ${WO.a?'open':''}><summary>✨ Effets visuels</summary><label class="ck2"><input type="checkbox" id="calm" ${S.calm?'checked':''}>Effets calmes (sans clignotement, neige ni confettis)</label><label class="ck2"><input type="checkbox" id="fastd" ${S.fast?'checked':''}>Tirages instantanés (roue des jeux : résultat tout de suite, sans animation)</label><label class="ck2"><input type="checkbox" id="mute" ${S.mute?'checked':''}>Couper les sons</label><div class="m">Le réglage « réduire les animations » de ton téléphone est aussi respecté (les tirages deviennent instantanés).</div></details><button class="btn s" id="arst" style="width:100%;margin-top:14px">↺ Rétablir l’apparence par défaut</button><div class="m" id="arsm" style="margin-top:4px">Salon doré vert, thème automatique, essence et plaque d’origine, lampes allumées. Le nom, le dé et les effets calmes ne changent pas.</div></div>
 <div class="sp" data-sp="af" style="${(WO.tab||'ap')=='af'?'':'display:none'}"> <details class="dtl" data-k="s" ${WO.s?'open':''}><summary>📋 Tri par défaut</summary><label>Trier par</label><select id="dsk">${[...$('so').options].map(o=>`<option value="${o.value}">${esc(o.textContent)}</option>`).join('')}</select><label>Sens</label><select id="dsd"><option value="1">↑ Croissant</option><option value="0">↓ Décroissant</option></select><label>Badges (onglet Stats)</label><select id="dsb"><option value="def">Par défaut</option><option value="name">Par nom</option><option value="date">Obtenus récemment</option><option value="prog">Les plus proches</option></select></details>
  <details class="dtl" data-k="v" ${WO.v?'open':''}><summary>🔍 Affichage de l’armoire</summary><label>Vue (bouton loupe)</label><select id="dvw"><option value="0">Normale · 3 colonnes</option><option value="1">Compacte · 5 colonnes</option><option value="2">Grande · 2 colonnes</option></select><div class="m">Choix de départ sur cet appareil. Le bouton loupe permet de changer de vue à tout moment.</div><label>🕸 Jeux « pas joués depuis longtemps »</label><select id="ddu">${[[1,'1 mois'],[2,'2 mois'],[3,'3 mois'],[6,'6 mois'],[12,'1 an'],[24,'2 ans']].map(([m,l])=>`<option value="${m}">${l}</option>`).join('')}</select><div class="m">Un jeu est considéré comme oublié si sa dernière partie date de plus de ce délai (ou, s’il n’a jamais été joué, s’il a été ajouté depuis plus longtemps). C’est ce que montre le bouton 🕸 sous la recherche.</div></details></div>
 <div class="sp" data-sp="bb" style="${(WO.tab||'ap')=='bb'?'':'display:none'}"> <div class="lbw"><div class="m">Complète en une fois ce qui manque dans toute la ludothèque. Rien de ce que tu as déjà saisi n’est écrasé.</div>${LBK.map(([k,l])=>`<label class="ck2"><input type="checkbox" data-lb="${k}" ${lbOn()[k]?'checked':''}>${l}</label>`).join('')}<div class="m" id="lbn"></div><button class="btn" id="lbg" style="width:100%;margin-top:6px">🧙 Tout compléter</button><button class="btn s" id="lbs" style="width:100%;margin-top:6px;display:none">Arrêter</button><div class="m" id="lbm" style="margin-top:6px"></div></div></div>
@@ -1190,7 +1194,7 @@ function woodSheet(){
   $('lbg').onclick=()=>{$('lbs').style.display='';$('lbg').disabled=true;const say=t=>{const m=$('lbm');if(m&&m.isConnected)m.textContent=t;if($('lbs')&&$('lbs').isConnected&&!LBR)$('lbs').style.display='none';if($('lbn')&&$('lbn').isConnected&&!LBR)cnt()};lbRun(lbOn(),say)};
   $('lbs').onclick=()=>{LBSTOP=1;$('lbs').textContent='Il termine le jeu en cours…'};
   if(LBR){$('lbg').disabled=true}}
- $('calm').onchange=()=>{S.calm=$('calm').checked;save();render()};
+ $('calm').onchange=()=>{S.calm=$('calm').checked;save();render()};$('fastd').onchange=()=>{S.fast=$('fastd').checked;save()};
  $('mute').onchange=()=>{S.mute=$('mute').checked;save()};
  $('sh').querySelectorAll('[data-th]').forEach(c=>c.onclick=e=>e.stopPropagation());$('sh').querySelectorAll('[data-th]').forEach(c=>c.onchange=()=>{S.thOff=S.thOff||{};if(c.checked)delete S.thOff[c.dataset.th];else S.thOff[c.dataset.th]=1;save();render()});
  {const d=S.defSort||{k:'name',d:true};$('dsk').value=d.k;$('dsd').value=d.d===false?'0':'1';
@@ -2574,6 +2578,7 @@ function pickFirst(names,host,btn){
   if(!host)return;const n=names.length;if(!n)return;btn.disabled=true;
   const fin=i=>{if(!host.isConnected)return;btn.disabled=false;const p=(S.pi||{})[names[i]]||{};host.querySelector('.ptqr').innerHTML=pAv(names[i],32,18)+'<span>'+esc(names[i])+' commence !</span>';hap([30,40,30])};
   if(n==1){host.innerHTML='<div class="ptqr"></div>';fin(0);return}
+  if(FASTD()){host.innerHTML='<div class="ptqr"></div>';fin(Math.floor(Math.random()*n));return}
   const kind=n==2?'coin':n>6?'wheel':'solid';let stage='',post;
   const dur=2400;
   if(kind=='wheel'){
@@ -2944,30 +2949,41 @@ function charDraw(g,names,n,favor,excl){
   return out}
 function pick(L){
   if(TQ.m=='rand'||TQ.m=='new'||L.length<3)return L[Math.floor(Math.random()*L.length)];
-  const sc=g=>(TQ.m=='old'?(last(g)?ago(g):500):(rate(g,TQ.pl)||3)*20)+Math.random()*5;
-  const T=[...L].sort((a,b)=>sc(b)-sc(a)).slice(0,3);return T[Math.floor(Math.random()*T.length)];
+  const old=TQ.m=='old',sc=new Map(L.map(g=>[g,old?(last(g)?Math.min(ago(g),500):500):(rate(g,TQ.pl)||3)]));
+  const T=L.map(g=>[g,Math.random()]).sort((a,b)=>sc.get(b[0])-sc.get(a[0])||a[1]-b[1]).slice(0,Math.max(3,Math.ceil(L.length/3))).map(x=>x[0]);
+  const w=T.map(g=>old?1+sc.get(g):Math.pow(sc.get(g),2));
+  let r=Math.random()*w.reduce((a,b)=>a+b,0),i=0;for(;i<T.length-1;i++){r-=w[i];if(r<0)break}
+  return T[i];
 }
+const FASTD=()=>!!S.fast||matchMedia('(prefers-reduced-motion:reduce)').matches;
 let spinning=false;
 let SPNT=0;
 function tonight(){
   const tg=allTags();TQ.prev=null;spinning=false;SPNT++;
   open(`<h2>🎰 La roue des jeux</h2>
-  <div class="mach"><div class="win"><div class="reel" id="reel"><div class="it" style="transform:translateY(50px)">Tire la manette</div></div></div>
-  <div class="lev"><div class="stick"></div><div class="knob" id="knob"></div></div></div>
-  <div class="cap">✨ Tire la manette pour piocher un jeu</div><div id="res"></div>
-  <details open id="dt"><summary>Réglages</summary>
+  <button class="tsum" id="sm" aria-expanded="false"><span id="sma" style="display:flex;align-items:center;flex-wrap:wrap;gap:2px 6px"></span><span class="tmo" id="smo">Modifier ›</span></button>
+  <div id="stg" style="display:none">
   <label>Envie</label><select id="tm">${[['rand','🎲 Surprends-moi'],['old','🕸 Ressortir les oubliés'],['top','⭐ Valeurs sûres (les mieux notés)'],['new','✨ Jamais joués']].map(([v,l])=>`<option value="${v}" ${v==TQ.m?'selected':''}>${l}</option>`).join('')}</select>
-  <div class="row"><div><label>Nombre de joueurs</label><input id="tn" type="number" min="1" value="${TQ.n}"></div><div><label>Temps dispo</label><select id="tt">${[[30,'≤ 30 min'],[60,'≤ 1 h'],[90,'≤ 1 h 30'],[120,'≤ 2 h'],[999,'Peu importe']].map(([v,l])=>`<option value="${v}" ${v==TQ.t?'selected':''}>${l}</option>`).join('')}</select></div></div>
+  <div class="row"><div id="tnw"><label>Nombre de joueurs</label><input id="tn" type="number" min="1" value="${TQ.n}"></div><div><label>Temps dispo</label><select id="tt">${[[30,'≤ 30 min'],[60,'≤ 1 h'],[90,'≤ 1 h 30'],[120,'≤ 2 h'],[999,'Peu importe']].map(([v,l])=>`<option value="${v}" ${v==TQ.t?'selected':''}>${l}</option>`).join('')}</select></div></div>
   ${S.players.length?`<label>Qui joue ?</label><div class="chips" id="tpsel"></div><button class="btn s" id="tpb" style="width:100%">👥 Choisir les joueurs</button>`:''}
   ${tg.length?`<label>Ambiance</label><div class="chips" id="tgsel"></div><button class="btn s" id="tgb2" style="width:100%">🏷️ Choisir les tags</button>`:''}
-  <div class="m" id="pc" style="margin-top:8px"></div></details>`);
+  </div>
+  <div class="mach"><div class="win"><div class="reel" id="reel"><div class="it" style="transform:translateY(50px)">Tire la manette</div></div></div>
+  <div class="lev"><div class="stick"></div><div class="knob" id="knob"></div></div></div>
+  <div class="cap" id="cap">✨ Tire la manette pour piocher un jeu</div><div class="m" id="pc" style="text-align:center;margin-bottom:8px"></div><div id="res"></div>`);
   $('sh').classList.add('slot');
   {const m=document.querySelector('.mach');m.style.cssText=woodVars(PW[wIdx()]);m.querySelectorAll('.bb').forEach(x=>x.remove());const W=m.offsetWidth,H=m.offsetHeight,o=9,pts=[],nx=Math.max(4,Math.round((W-2*o)/20)),ny=Math.max(3,Math.round((H-2*o)/20));
     for(let i=0;i<nx;i++)pts.push([o+(W-2*o)*i/nx,o]);for(let i=0;i<ny;i++)pts.push([W-o,o+(H-2*o)*i/ny]);for(let i=0;i<nx;i++)pts.push([W-o-(W-2*o)*i/nx,H-o]);for(let i=0;i<ny;i++)pts.push([o,H-o-(H-2*o)*i/ny]);
     pts.forEach(([x,y],i)=>{const b=document.createElement('i');b.className='bb '+(i%2?'e':'o');b.style.cssText=`left:${x-3.5}px;top:${y-3.5}px`;m.appendChild(b)})}
-  const upd=()=>{const L=pool();$('pc').innerHTML=`${L.length} choix possible${L.length>1?'s':''}`+(TQ.out?` · ${TQ.out} prêté${TQ.out>1?'s':''} exclu${TQ.out>1?'s':''}`:'')+(TQ.young?` · ${TQ.young} écarté${TQ.young>1?'s':''} (trop jeune : ${TQ.ma} ans)`:'')+(TQ.nx?` · 🚫 ${TQ.nx} écarté${TQ.nx>1?'s':''} ce soir <button class="chip" id="rz" style="padding:2px 10px;margin-left:4px">Remettre</button>`:'');if($('rz'))$('rz').onclick=()=>{noClr();upd()}};
+  const upd=()=>{const L=pool();if($('sma'))sumUp();$('pc').innerHTML=`${L.length} choix possible${L.length>1?'s':''}`+(TQ.out?` · ${TQ.out} prêté${TQ.out>1?'s':''} exclu${TQ.out>1?'s':''}`:'')+(TQ.young?` · ${TQ.young} écarté${TQ.young>1?'s':''} (trop jeune : ${TQ.ma} ans)`:'')+(TQ.nx?` · 🚫 ${TQ.nx} écarté${TQ.nx>1?'s':''} ce soir <button class="chip" id="rz" style="padding:2px 10px;margin-left:4px">Remettre</button>`:'');if($('rz'))$('rz').onclick=()=>{noClr();upd()}};
+  const TL={30:'≤ 30 min',60:'≤ 1 h',90:'≤ 1 h 30',120:'≤ 2 h',999:'durée libre'},MI={rand:'🎲',old:'🕸',top:'⭐',new:'✨'};
+  const sumUp=()=>{const n=TQ.pl.length,k=n||+$('tn').value||2,av=TQ.pl.slice(0,5).map(x=>pAv(x,26,15)).join('')+(n>5?`<span class="m">+${n-5}</span>`:'');
+    $('sma').innerHTML=(S.players.length?(n?`<span style="display:inline-flex" class="tav">${av}</span>`:'<span class="tw">👥 Qui joue ?</span>'):'')+`<span>${n||!S.players.length?k+' joueur'+(k>1?'s':'')+' · ':'· '}${TL[TQ.t]||''} · ${MI[TQ.m]||''}${TQ.tg.length?' · 🏷️ '+TQ.tg.length:''}</span>`;
+    $('tnw').style.display=n?'none':''};
+  const setP=o=>{$('stg').style.display=o?'':'none';$('smo').textContent=o?'Replier ˄':'Modifier ›';$('sm').setAttribute('aria-expanded',o?'true':'false')};
+  $('sm').onclick=()=>setP($('stg').style.display=='none');
   const ch=()=>upd();
-  $('dt').addEventListener('change',ch);$('dt').addEventListener('input',ch);upd();
+  $('stg').addEventListener('change',ch);$('stg').addEventListener('input',ch);upd();
   const drawP=()=>{const el=$('tpsel');if(!el)return;el.innerHTML=TQ.pl.map(n=>`<button class="chip sel" data-xp="${esc(n)}">${esc(n)} ✕</button>`).join('');$('tpb').textContent='👥 '+(TQ.pl.length?'Modifier les joueurs ('+TQ.pl.length+')':'Choisir les joueurs');el.querySelectorAll('[data-xp]').forEach(b=>b.onclick=()=>{TQ.pl=TQ.pl.filter(x=>x!=b.dataset.xp);if(TQ.pl.length)$('tn').value=TQ.pl.length;drawP();upd()})};
   const drawT=()=>{const el=$('tgsel');if(!el)return;el.innerHTML=TQ.tg.map(n=>`<button class="chip sel" data-xt="${esc(n)}">${esc(n)} ✕</button>`).join('');$('tgb2').textContent='🏷️ '+(TQ.tg.length?'Modifier les tags ('+TQ.tg.length+')':'Choisir les tags');el.querySelectorAll('[data-xt]').forEach(b=>b.onclick=()=>{TQ.tg=TQ.tg.filter(x=>x!=b.dataset.xt);drawT();upd()})};
   if($('tpb'))$('tpb').onclick=()=>pickList('👥 Qui joue ?',PL(),TQ.pl,sel=>{TQ.pl=sel;if(sel.length)$('tn').value=sel.length;drawP();upd()},FAMS());
@@ -2983,29 +2999,29 @@ function tonight(){
 }
 function pull(upd){
   if(spinning)return;
-  const L=pool(),reel=$('reel'),res=$('res');upd();res.innerHTML='';
+  const L=pool(),reel=$('reel'),res=$('res');upd();res.innerHTML='';if($('cap'))$('cap').textContent='✨ Tire la manette pour piocher un jeu';
   if(!L.length){reel.style.transition='none';reel.style.transform='none';reel.innerHTML='<div class="it" style="transform:translateY(50px)">Aucun jeu ne correspond 😢</div>';return}
   const w=pick(L),shuf=()=>[...L].sort(()=>Math.random()-.5);
-  let names=[TQ.prev||shuf()[0]];while(names.length<50)names.push(...shuf());
-  names=names.slice(0,50);names.push(w,...shuf().slice(0,1));
-  const FIN=50;
+  const fast=FASTD();let names=[TQ.prev||shuf()[0]];while(names.length<(fast?1:50))names.push(...shuf());
+  names=names.slice(0,fast?1:50);names.push(w,...shuf().slice(0,1));
+  const FIN=fast?1:50;
   reel.style.transition='none';reel.innerHTML=names.map(g=>`<div class="it">${esc(g.name)}</div>`).join('');
   reel.style.transform='translateY(50px)';const JK=Math.random()<1/77||window.__jk;if(JK)reel.children[FIN].innerHTML='7️⃣ 7️⃣ 7️⃣';reel.offsetHeight;
-  const mc=document.querySelector('.mach');if(mc){mc.classList.remove('done');mc.classList.add('run')}
-  spinning=true;reel.classList.add('spin');S.spins=(S.spins||0)+1;
-  reel.style.transition='transform 5s cubic-bezier(.12,.6,.15,1)';reel.style.transform=`translateY(${50-FIN*50}px)`;
+  const mc=document.querySelector('.mach');if(mc){mc.classList.remove('done');if(!fast)mc.classList.add('run')}
+  spinning=true;if(!fast)reel.classList.add('spin');S.spins=(S.spins||0)+1;
+  if(fast)reel.style.transform=`translateY(${50-FIN*50}px)`;else{reel.style.transition='transform 5s cubic-bezier(.12,.6,.15,1)';reel.style.transform=`translateY(${50-FIN*50}px)`}
   const tk=SPNT;
-  setTimeout(()=>{
+  const land=()=>{
     if(tk!==SPNT)return;
     spinning=false;TQ.prev=w;if(JK){S.jackpot=1;fxConfetti(160)}save();reel.classList.remove('spin');
     {const m=document.querySelector('.mach'),wn=document.querySelector('.win');if(m){m.classList.remove('run');m.classList.add('done')}if(wn){wn.classList.remove('land');void wn.offsetWidth;wn.classList.add('land');setTimeout(()=>wn.classList.remove('land'),900)}hap(JK?[40,60,40,60,120]:[30,40,60])}
-    if(!$('res'))return;
+    if(!$('res'))return;if($('cap'))$('cap').textContent='Pas convaincus ? Retire la manette 😉';
     TQ.cr=null;TQ.cs={n:null,t:null};
-    $('res').innerHTML=`<div class="box top"><div class="m">👥 ${w.min}${maxP(w)!=w.min?'–'+maxP(w):''} joueurs · ⏱ ${w.dur} min</div><div class="m" style="margin:2px 0 8px">${why(w)}</div><div class="row"><button class="btn s" id="rf">Fiche</button><button class="btn" id="rp">On y joue !</button></div><div id="rbh"></div><div id="crw"></div><button class="btn s" id="rw" style="width:100%;margin-top:8px">🎯 Qui commence ?</button><div class="chips" style="justify-content:center;margin-top:8px"><button class="chip dsh" id="rn">🚫 Pas ce soir</button></div><div class="m" id="rwr" style="text-align:center;font-size:16px;min-height:1.2em"></div><div class="m" style="text-align:center">Pas convaincus ? Retire la manette 😉</div></div>`;
-    const src=w.series?w.all:[w];
-    const cw=()=>{const el=$('crw');if(!el)return;if(!src.some(x=>x.hc)||charsOfS(src).length<2){el.innerHTML='';return}
+    const src=w.series?w.all:[w],hasC=src.some(x=>x.hc)&&charsOfS(src).length>=2;let cOpen=false;
+    $('res').innerHTML=`<div class="box top" style="margin-top:4px"><b class="rtl">${esc(w.name)}</b><div class="m" style="margin:2px 0 10px">👥 ${w.min}${maxP(w)!=w.min?'–'+maxP(w):''} · ⏱ ${w.dur} min · ${why(w)}</div><button class="btn" id="rp" style="width:100%;font-size:17px;padding:13px">On y joue !</button><div id="rbh"></div><div class="row"><button class="btn s" id="rf">Fiche</button><button class="btn s" id="rn" style="border-style:dashed;border-color:var(--ac);color:var(--ac)">🚫 Pas ce soir</button></div></div><div class="row"><button class="btn s tl2" id="rw">🎯 Qui commence ?<small>pièce, dé, roulette…</small></button>${hasC?'<button class="btn s tl2" id="crt">🎭 Personnages<small>tirage au sort</small></button>':''}</div><div class="m" id="rwr" style="text-align:center;font-size:16px"></div><div id="crw"></div>`;
+    const cw=()=>{const el=$('crw');if(!el)return;if(!hasC||!cOpen){el.innerHTML='';return}
       const named=TQ.pl.length>0,cr=TQ.cr&&TQ.cr.gid==w.id?TQ.cr:null,cm=cr?(cr.names?'n':'t'):'';
-      el.innerHTML=`<div class="dsep"><span>Personnages</span></div><div class="tgl3"><span class="L ${cm=='n'?'on':''}">Par joueur</span><div class="sw3" id="crm" data-v="${cm}"><b data-z="n"></b><b data-z=""></b><b data-z="t"></b><i></i></div><span class="R ${cm=='t'?'on':''}">Pour la table (${TQ.n})</span></div><label style="display:flex;gap:8px;align-items:center;margin:6px 0;color:var(--tx);font-size:14px"><input type="checkbox" id="crf" ${!cr||cr.favor?'checked':''} style="width:auto">Favoriser les moins joués</label><button class="btn s" id="crb" style="width:100%">🎭 ${cr?'Tirer à nouveau':'Tirer les personnages'}</button>${cr?`<div class="bw-list">${cr.ch.map((c,i)=>`<div class="bw"><span style="flex:1">${cr.names?esc(cr.names[i]):'Place '+(i+1)}</span><b>${esc(c)}</b><button data-rr="${i}" style="border:0;background:none;color:var(--mu);cursor:pointer;font-size:18px" title="Retirer celui-ci">🔁</button></div>`).join('')}</div>`:''}`;
+      el.innerHTML=`<div class="box" style="margin-top:0"><div class="tgl3"><span class="L ${cm=='n'?'on':''}">Par joueur</span><div class="sw3" id="crm" data-v="${cm}"><b data-z="n"></b><b data-z=""></b><b data-z="t"></b><i></i></div><span class="R ${cm=='t'?'on':''}">Pour la table (${TQ.n})</span></div><label style="display:flex;gap:8px;align-items:center;margin:6px 0;color:var(--tx);font-size:14px"><input type="checkbox" id="crf" ${!cr||cr.favor?'checked':''} style="width:auto">Favoriser les moins joués</label><button class="btn s" id="crb" style="width:100%">🎭 ${cr?'Tirer à nouveau':'Tirer les personnages'}</button>${cr?`<div class="bw-list">${cr.ch.map((c,i)=>`<div class="bw"><span style="flex:1">${cr.names?esc(cr.names[i]):'Place '+(i+1)}</span><b>${esc(c)}</b><button data-rr="${i}" style="border:0;background:none;color:var(--mu);cursor:pointer;font-size:18px" title="Retirer celui-ci">🔁</button></div>`).join('')}</div>`:''}</div>`;
       const setM=(m,force)=>{if(m=='n'&&!named){toast('Choisis d’abord les joueurs dans les réglages 👥',false);return}if(!m){TQ.cr=null}else{if(force||!TQ.cs[m]){const f=$('crf').checked;TQ.cs[m]={gid:w.id,names:m=='n'?[...TQ.pl]:null,favor:f,ch:charDraw(src,m=='n'?[...TQ.pl]:null,TQ.n,f)}}TQ.cr=TQ.cs[m]}cw()};
       const sw=$('crm'),zone=e=>{const r=sw.getBoundingClientRect();return['n','','t'][Math.max(0,Math.min(2,Math.floor((e.clientX-r.left)/r.width*3)))]};
       sw.onpointerup=e=>{const m=zone(e);if(m!=cm)setM(m)};
@@ -3013,14 +3029,16 @@ function pull(upd){
       $('crb').onclick=()=>setM(cm||(named?'n':'t'),true);
       el.querySelectorAll('[data-rr]').forEach(b=>b.onclick=()=>{const i=+b.dataset.rr,o=TQ.cr,ex=o.ch.filter((_,j)=>j!=i);o.favor=$('crf').checked;o.ch[i]=charDraw(src,o.names?[o.names[i]]:null,1,o.favor,ex)[0];cw()})};
     cw();
-    $('rw').onclick=()=>{const c=TQ.pl,r=$('rwr');if(!c.length){r.textContent='Choisis d’abord les joueurs dans les réglages 👥';return}pickFirst(c,r,$('rw'))};
+    if($('crt'))$('crt').onclick=()=>{cOpen=!cOpen;$('crt').classList.toggle('on',cOpen);if(!cOpen)TQ.cr=null;cw();if(cOpen&&!TQ.cr){const m=TQ.pl.length?'n':'t';TQ.cs[m]={gid:w.id,names:m=='n'?[...TQ.pl]:null,favor:true,ch:charDraw(src,m=='n'?[...TQ.pl]:null,TQ.n,true)};TQ.cr=TQ.cs[m];cw()}};
+    $('rw').onclick=()=>{const c=TQ.pl,r=$('rwr');if(!c.length){r.innerHTML='Choisis d’abord les joueurs'+($('tpb')?' <button class="chip" id="rwp">👥 Choisir</button>':' dans les réglages 👥');if($('rwp'))$('rwp').onclick=()=>$('tpb').click();return}pickFirst(c,r,$('rw'));r.scrollIntoView({block:'nearest',behavior:'smooth'})};
     $('rn').onclick=()=>{noAdd(w.id);hap(15);pull(upd)};
     const go2=id=>{const o=TQ.cr&&TQ.cr.names&&TQ.cr.gid==w.id?Object.fromEntries(TQ.cr.names.map((n,i)=>[n,TQ.cr.ch[i]])):null;partie(id,TQ.pl.length?TQ.pl:null,null,o);shTop()};
     $('rf').onclick=()=>{if(w.series)seriesSheet(w.id.slice(2));else fiche(w.id)};
     $('rp').onclick=()=>{if(!w.series)return go2(w.id);if(w.grp.length==1)return go2(w.grp[0].id);
       $('rbh').innerHTML='<div class="m" style="margin-top:8px">Dans quelle boîte enregistrer la partie ?</div><div class="chips">'+w.grp.map(g=>`<button class="chip" data-bx="${g.id}">${g.hc?'🎭 ':''}${esc(g.name)}</button>`).join('')+'</div>';
       document.querySelectorAll('[data-bx]').forEach(b=>b.onclick=()=>go2(b.dataset.bx))};
-  },5100);
+  };
+  if(fast)land();else setTimeout(land,5100);
 }
 
 ['fiche','seriesSheet','form','partie','famSheet','soireeSheet','joueurs','amis','famEdit','famNew','woodSheet','tagSheet','tagPick'].forEach(n=>{const f=window[n];if(typeof f!='function')return;window[n]=function(...a){if(!NAV.replay){const k=n+'|'+(typeof a[0]=='object'?'':a[0]),on=$('ov').classList.contains('on'),e={key:k,fn:()=>window[n](...a)};if(!on)NAV.st=[e];else{const t=NAV.st[NAV.st.length-1];if(t&&t.key==k)NAV.st[NAV.st.length-1]=e;else NAV.st.push(e)}}NAV.tr++;try{return f.apply(this,a)}finally{NAV.tr--}}});
