@@ -130,7 +130,7 @@
         :`<button class="btn" id="xlc" style="width:100%;margin-top:8px">🔗 Créer mon code ami</button>`)+`</div>`:'';
     if(CAN){const i=h.indexOf('<button class="btn" id="xmk"'),j=h.indexOf('<label style="margin-top:14px">');
       if(i>0&&j>i)h=h.slice(0,i)+live+`<details class="dtl" data-k="xl" ${WO.xl?'open':''}><summary>📜 Autre méthode : long code <span class="m">· ne se met pas à jour</span></summary>`+h.slice(i,j)+`</details>`+h.slice(j)}
-    else h=h.replace('<button class="btn" id="xmk"',live+'<button class="btn" id="xmk"');
+    else{const gn=(!CAN&&window.ludoAcct&&window.ludoAcct.guest)?'<div class="box" style="margin:12px 0 4px"><h3 style="margin-top:0">🔗 Code ami en direct</h3><div class="m">Le code court qui se met à jour tout seul demande un <b>compte</b> : voir « 👤 Compte » plus bas. Sans compte, utilise le long code ci-dessous.</div></div>':'';h=h.replace('<button class="btn" id="xmk"',(live||gn)+'<button class="btn" id="xmk"')}
     h=h.replace('placeholder="Colle ici le code reçu"','placeholder="Code ami (ex. AB3KP-7XQ2M) ou long code reçu"');
     h+=acctHTML();
     return h;

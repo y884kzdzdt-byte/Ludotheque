@@ -545,7 +545,7 @@ const TABS=[['own','Nos jeux'],['sale','À vendre'],['wish','Souhaits'],['friend
 const TABD=[['own','Mon armoire','JEU'],['stats','Stats','EN CHIFFRES'],['trade','Achat / Vente','JEU'],['friend','Chez des amis','JEU'],['ext','Extensions disponibles','À TROUVER']];
 let FCNT=null,TI=0,FP=0,FAG=0,FD=0,FW=false,FL=false,showFT=null,FI=0,S={games:[],players:[]},tab='own',asc=true,db=null,ref=null,ready=false,FT=[],PG=0,PK='',AS=null,TQ={pl:[],n:2,t:999,tg:[],m:'rand',o:0,L:[],out:0};
 const $=id=>document.getElementById(id);
-const APPV='2.7.10';
+const APPV='2.7.11';
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const td=()=>ymd(new Date());
 const nrm=t=>String(t==null?'':t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -565,7 +565,7 @@ let SQ=Promise.resolve(),SQP=false;
 const LD=v=>{try{if(v===undefined)return localStorage.getItem('ludoDirty')=='1';if(v)localStorage.setItem('ludoDirty','1');else localStorage.removeItem('ludoDirty')}catch(e){}return false};
 function remoteSave(){if(SQP)return SQ;SQP=true;SQ=SQ.then(async()=>{SQP=false;SAVING++;LASTSAVE=Date.now();LD(1);try{const m=await ref.set(JSON.parse(JSON.stringify(S)));LD(0);if(m&&m.merged)adopt(m.merged)}catch(e){console.error(e)}finally{SAVING--;LASTSAVE=Date.now()}});return SQ}
 try{addEventListener('online',()=>{if(ref&&LD())save()})}catch(e){}
-function adopt(d){const oldG=new Map((S.games||[]).map(x=>[x.id,x]));S={games:d.games||[],players:d.players||[],bg:d.bg||{},rec:d.rec||{},fams:d.fams,soiree:d.soiree,wood:d.wood,homeName:d.homeName,sr:d.sr,spins:d.spins,retro:d.retro,decor:d.decor,room:d.room,ru:d.ru,ruA:d.ruA,dev:d.dev,rc:d.rc,born:d.born,calm:d.calm,fast:d.fast,mute:d.mute,thOff:d.thOff,defSort:d.defSort,cat:d.cat,ball:d.ball,hedge:d.hedge,snm:d.snm,tre:d.tre,bal:d.bal,gl:d.gl,bsort:d.bsort,dust:d.dust,eggs:d.eggs,hunt:d.hunt,jackpot:d.jackpot,crit:d.crit,lib:d.lib,sqd:d.sqd,die:d.die,bd:d.bd,pi:d.pi,free:d.free,konami:d.konami,noct:d.noct,cup:d.cup,sante:d.sante,art:d.art,crit20:d.crit20,fail1:d.fail1,plk:d.plk,plkS:d.plkS,xmig:d.xmig,qs:d.qs,sher:d.sher,sett:d.sett,xname:d.xname,share:d.share,rcv:d.rcv};S.games=S.games.map(n=>{const o=oldG.get(n.id);if(!o)return n;Object.keys(o).forEach(k=>{if(!(k in n))delete o[k]});Object.assign(o,n);return o});if(seedFams())save();render()}
+function adopt(d){const oldG=new Map((S.games||[]).map(x=>[x.id,x]));S={games:d.games||[],players:d.players||[],bg:d.bg||{},rec:d.rec||{},fams:d.fams,soiree:d.soiree,wood:d.wood,homeName:d.homeName,sr:d.sr,spins:d.spins,retro:d.retro,decor:d.decor,room:d.room,ru:d.ru,ruA:d.ruA,dev:d.dev,rc:d.rc,born:d.born,calm:d.calm,fast:d.fast,bgl:d.bgl,mute:d.mute,thOff:d.thOff,defSort:d.defSort,cat:d.cat,ball:d.ball,hedge:d.hedge,snm:d.snm,tre:d.tre,bal:d.bal,gl:d.gl,bsort:d.bsort,dust:d.dust,eggs:d.eggs,hunt:d.hunt,jackpot:d.jackpot,crit:d.crit,lib:d.lib,sqd:d.sqd,die:d.die,bd:d.bd,pi:d.pi,free:d.free,konami:d.konami,noct:d.noct,cup:d.cup,sante:d.sante,art:d.art,crit20:d.crit20,fail1:d.fail1,plk:d.plk,plkS:d.plkS,xmig:d.xmig,qs:d.qs,sher:d.sher,sett:d.sett,xname:d.xname,share:d.share,rcv:d.rcv};S.games=S.games.map(n=>{const o=oldG.get(n.id);if(!o)return n;Object.keys(o).forEach(k=>{if(!(k in n))delete o[k]});Object.assign(o,n);return o});if(seedFams())save();render()}
 
 function applyDefSort(){const d=S.defSort;if(d&&d.k){$('so').value=d.k;asc=d.d!==false;$('dir').textContent=asc?'↑':'↓'}}
 async function init(){
@@ -1305,7 +1305,7 @@ function woodSheet(){
 <div class="sp" data-sp="af" style="${(WO.tab||'ap')=='af'?'':'display:none'}"> <details class="dtl" data-k="s" ${WO.s?'open':''}><summary>📋 Tri par défaut</summary><label>Trier par</label><select id="dsk">${[...$('so').options].map(o=>`<option value="${o.value}">${esc(o.textContent)}</option>`).join('')}</select><label>Sens</label><select id="dsd"><option value="1">↑ Croissant</option><option value="0">↓ Décroissant</option></select><label>Badges (onglet Stats)</label><select id="dsb"><option value="def">Par défaut</option><option value="name">Par nom</option><option value="date">Obtenus récemment</option><option value="prog">Les plus proches</option></select></details>
  <details class="dtl" data-k="v" ${WO.v?'open':''}><summary>🔍 Affichage de l’armoire</summary><label>Vue (bouton loupe)</label><select id="dvw"><option value="0">Normale · 3 colonnes</option><option value="1">Compacte · 5 colonnes</option><option value="2">Grande · 2 colonnes</option></select><div class="m">Choix de départ sur cet appareil. Le bouton loupe permet de changer de vue à tout moment.</div><label>🕸 Jeux « pas joués depuis longtemps »</label><select id="ddu">${[[1,'1 mois'],[2,'2 mois'],[3,'3 mois'],[6,'6 mois'],[12,'1 an'],[24,'2 ans']].map(([m,l])=>`<option value="${m}">${l}</option>`).join('')}</select><div class="m">Un jeu est considéré comme oublié si sa dernière partie date de plus de ce délai (ou, s’il n’a jamais été joué, s’il a été ajouté depuis plus longtemps). C’est ce que montre le bouton 🕸 sous la recherche.</div></details></div>
 <div class="sp" data-sp="bb" style="${(WO.tab||'ap')=='bb'?'':'display:none'}"> <div class="lbw"><div class="m">Complète en une fois ce qui manque dans toute la ludothèque. Rien de ce que tu as déjà saisi n’est écrasé.</div>${LBK.map(([k,l])=>`<label class="ck2"><input type="checkbox" data-lb="${k}" ${lbOn()[k]?'checked':''}>${l}</label>`).join('')}<div class="m" id="lbn"></div><button class="btn" id="lbg" style="width:100%;margin-top:6px">🧙 Tout compléter</button><button class="btn s" id="lbs" style="width:100%;margin-top:6px;display:none">Arrêter</button><div class="m" id="lbm" style="margin-top:6px"></div></div></div>
-<div class="sp" data-sp="dn" style="${(WO.tab||'ap')=='dn'?'':'display:none'}"><div class="m" style="margin:10px 0 2px">🗓️ Ludothèque créée ${bornDate()?'le <b>'+new Date(bornDate()+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})+'</b>':'à l’ajout du premier jeu'} · date d’ajout du premier jeu à ta bibliothèque. Le thème d’anniversaire s’affiche la semaine qui précède cette date.</div> ${xHTML()}<details class="dtl" data-k="d" ${WO.d?'open':''}><summary>💾 Données</summary><div class="m">Sauvegarde ou restaure toute la ludothèque (jeux, parties, joueurs, badges, réglages).</div><div class="row" style="margin-top:8px"><button class="btn s" id="dex">Exporter (fichier)</button><button class="btn s" id="dcp">Copier</button></div><div class="row"><button class="btn s" id="dim">Importer un fichier</button><input type="file" id="dfi" accept=".json,application/json" style="display:none"></div><textarea id="dtx" rows="3" placeholder="…ou colle ici une sauvegarde" style="margin-top:8px"></textarea><button class="btn s" id="dpt" style="width:100%;margin-top:6px">Importer le texte collé</button><div class="m" id="dms"></div><button class="btn s" id="drs" style="width:100%;margin-top:10px">Réinitialiser les secrets (Easter eggs et leurs badges)</button></details><button class="btn s" id="dtr" style="width:100%;margin-top:12px">🧭 Revoir la visite guidée</button><div style="text-align:center;font-size:10px;opacity:.5;margin-top:12px">Notre ludothèque · V${APPV}</div></div>
+<div class="sp" data-sp="dn" style="${(WO.tab||'ap')=='dn'?'':'display:none'}"><div class="m" style="margin:10px 0 2px">🗓️ Ludothèque créée ${bornDate()?'le <b>'+new Date(bornDate()+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})+'</b>':'à l’ajout du premier jeu'} · date d’ajout du premier jeu à ta bibliothèque. Le thème d’anniversaire s’affiche 4 jours avant cette date (à partir de la deuxième année) et jusqu’au lendemain.</div> ${xHTML()}<details class="dtl" data-k="d" ${WO.d?'open':''}><summary>💾 Données</summary><div class="m">Sauvegarde ou restaure toute la ludothèque (jeux, parties, joueurs, badges, réglages).</div><div class="row" style="margin-top:8px"><button class="btn s" id="dex">Exporter (fichier)</button><button class="btn s" id="dcp">Copier</button></div><div class="row"><button class="btn s" id="dim">Importer un fichier</button><input type="file" id="dfi" accept=".json,application/json" style="display:none"></div><textarea id="dtx" rows="3" placeholder="…ou colle ici une sauvegarde" style="margin-top:8px"></textarea><button class="btn s" id="dpt" style="width:100%;margin-top:6px">Importer le texte collé</button><div class="m" id="dms"></div><button class="btn s" id="drs" style="width:100%;margin-top:10px">Réinitialiser les secrets (Easter eggs et leurs badges)</button></details><button class="btn s" id="dtr" style="width:100%;margin-top:12px">🧭 Revoir la visite guidée</button><div style="text-align:center;font-size:10px;opacity:.5;margin-top:12px">Notre ludothèque · V${APPV}</div></div>
  ${qclue(3,1)}
  <button class="btn s" id="wx" style="width:100%;margin-top:10px">Fermer</button>`);
   $('sh').querySelectorAll('details[data-k]').forEach(d=>d.ontoggle=()=>{WO[d.dataset.k]=d.open});xBind();
@@ -2691,7 +2691,7 @@ const pkV={sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],add:(a,b)=>[a[0]+b[0],a[1]
 pkV.nz=a=>pkV.mul(a,1/pkV.len(a));
 const pkMat=(u,w,n,c)=>`matrix3d(${u[0]},${u[1]},${u[2]},0,${w[0]},${w[1]},${w[2]},0,${n[0]},${n[1]},${n[2]},0,${c[0]},${c[1]},${c[2]},1)`;
 const pkRot=f=>`matrix3d(${f.u[0]},${f.w[0]},${f.n[0]},0,${f.u[1]},${f.w[1]},${f.n[1]},0,${f.u[2]},${f.w[2]},${f.n[2]},0,0,0,0,1)`;
-const pkAv=(n,sz,pos,bg)=>{const p=(S.pi||{})[n]||{};return `<div class="pav2" style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.58)}px;${bg?'background:'+bg+';':''}${pos}">${p.e||esc((n||'?').trim().charAt(0).toUpperCase())}</div>`};
+const pkAv=(n,sz,pos,bg)=>{const p=(S.pi||{})[n]||{};return `<div class="pav2" style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.58)}px;${bg?'background:'+bg+';':''}${pos}">${esc(p.e||(n||'?').trim().charAt(0).toUpperCase())}</div>`};
 const pkLight=pkV.nz([-.4,-.7,.6]);
 function pkGeom(kind){
   const {sub,add,mul,dot,cross,nz,len}=pkV;let verts,faces,sc,edgeUp,ar;
@@ -2971,7 +2971,7 @@ const PEM=[
   "👑", "🎩", "🎓", "👒", "🧙", "🦸", "🥷", "🚀",
   "🏰", "⚔️", "🛡️", "🔮", "💎", "❤️", "🎸", "🎨"
 ];
-const pAv=(n,sz,fs)=>{const p=(S.pi||{})[n]||{};return `<span class="pav" style="width:${sz}px;height:${sz}px;font-size:${fs}px;background:${esc(p.c||'#6b5a3c')}">${p.e||esc((n||'?').trim().charAt(0).toUpperCase())}</span>`};
+const pAv=(n,sz,fs)=>{const p=(S.pi||{})[n]||{};return `<span class="pav" style="width:${sz}px;height:${sz}px;font-size:${fs}px;background:${esc(p.c||'#6b5a3c')}">${esc(p.e||(n||'?').trim().charAt(0).toUpperCase())}</span>`};
 const pTag=n=>{const p=(S.pi||{})[n]||{};return (p.c||p.e)?pAv(n,20,12)+' ':''};
 const pAge=n=>{const d=(S.bd||{})[n];if(!d)return null;const b=new Date(d),t=new Date();let a=t.getFullYear()-b.getFullYear();if(t.getMonth()<b.getMonth()||(t.getMonth()==b.getMonth()&&t.getDate()<b.getDate()))a--;return isNaN(a)||a<0?null:a};
 const acc=(n,m,f)=>((S.pi||{})[n]||{}).sx=='f'?f:m;
@@ -3020,7 +3020,7 @@ function famEdit(id){
   $('fes').onclick=()=>{const n=$('fen').value.trim();if(!n)return;const old=f.name;if(n!=old){S.games.forEach(g=>{if(g.st=='friend'&&g.at&&g.at.trim().toLowerCase()==old.toLowerCase())g.at=n});f.name=n}save();render();famEdit(id)};
   $('fea').onclick=()=>{const n=canonP(capT($('fem').value));if(!n)return;if(!f.m.includes(n))f.m.push(n);S.free=(S.free||[]).filter(x=>x!=n);if(!S.players.includes(n))S.players.push(n);save();render();famEdit(id)};
   $('fem').onkeydown=e=>{if(e.key=='Enter')$('fea').click()};
-  pBind(()=>famEdit(id),n=>{f.m=f.m.filter(x=>x!=n);S.players=S.players.filter(x=>x!=n);if(S.pi)delete S.pi[n]});
+  pBind(()=>famEdit(id),n=>{f.m=f.m.filter(x=>x!=n);S.players=S.players.filter(x=>x!=n);if(S.pi)delete S.pi[n];if(S.bd)delete S.bd[n]});
   $('fest').onclick=()=>famSheet(id);
   $('fed').onclick=()=>{const b=$('fed');if(b.dataset.c){S.players=S.players.filter(x=>!f.m.includes(x));S.fams=S.fams.filter(x=>x.id!=f.id);save();FI=Math.max(0,FI-1);render();close()}else{b.dataset.c=1;b.textContent='Sûr ? (l’historique est conservé)'}};
   $('fec').onclick=close}
@@ -3039,7 +3039,7 @@ function amis(){
   sh.querySelectorAll('details[data-ao]').forEach(d=>d.addEventListener('toggle',()=>{AO[d.dataset.ao]=d.open}));
   sh.querySelectorAll('[data-fe]').forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();famEdit(b.dataset.fe)});
   $('fnf').onclick=famNew;$('cx').onclick=close;
-  pBind(again,n=>{FAMS().forEach(f=>{f.m=f.m.filter(x=>x!=n)});S.free=(S.free||[]).filter(x=>x!=n);S.players=S.players.filter(x=>x!=n);if(S.pi)delete S.pi[n]});
+  pBind(again,n=>{FAMS().forEach(f=>{f.m=f.m.filter(x=>x!=n)});S.free=(S.free||[]).filter(x=>x!=n);S.players=S.players.filter(x=>x!=n);if(S.pi)delete S.pi[n];if(S.bd)delete S.bd[n]});
 }
 function joueurs(){
   const H=homeP(),addP=n=>{if(n&&!S.players.includes(n))S.players.push(n)};
@@ -3047,7 +3047,7 @@ function joueurs(){
  ${H.length?`<div style="margin-top:10px"></div>${H.map(pRow).join('')}`:'<div class="m" style="margin:8px 0">Aucun joueur.</div>'}
   <button class="btn s" id="cx" style="width:100%">Fermer</button>`);
   $('pa').onclick=()=>{const n=capT($('pn').value);if(n){addP(n);save();render();joueurs()}};
-  pBind(()=>joueurs(),n=>{S.players=S.players.filter(x=>x!=n);if(S.pi)delete S.pi[n]});
+  pBind(()=>joueurs(),n=>{S.players=S.players.filter(x=>x!=n);if(S.pi)delete S.pi[n];if(S.bd)delete S.bd[n]});
   $('cx').onclick=close;
 }
 $('tonight').onclick=tonight;
@@ -3223,14 +3223,14 @@ async function tShow(i){
   sv.innerHTML=`<defs><mask id="tmk"><rect width="${W}" height="${H}" fill="#fff"/>${holes.map(h=>`<rect x="${h.x}" y="${h.y}" width="${h.w}" height="${h.h}" rx="14" fill="#000"/>`).join('')}</mask></defs><rect width="${W}" height="${H}" fill="rgba(0,0,0,.7)" mask="url(#tmk)"/>${holes.map(h=>`<rect x="${h.x}" y="${h.y}" width="${h.w}" height="${h.h}" rx="14" fill="none" stroke="#f0c864" stroke-width="3"/>`).join('')}`;
   const c=st.c,inC=TR.s.filter(x=>x.c==c),n=inC.indexOf(st)+1,last=i==TR.s.length-1,b=$('tbub');
   b.innerHTML=`<div class="tch">${TCH[c]} · ${n}/${inC.length}</div><b class="tti">${esc(st.t)}</b><div class="ttx">${esc(typeof st.x=='function'?st.x():st.x)}</div><div class="tbt"><button id="tqt">Passer</button>${c<2&&!st.mid?'<button id="tsk">Chapitre suivant ›</button>':''}<button class="tnx" id="tnx">${st.nx||(last?'Terminer':'Suivant')}</button></div>`;
-  $('tqt').onclick=tEnd;$('tnx').onclick=()=>tShow(i+1);
+  b.setAttribute('role','dialog');b.setAttribute('aria-label',st.t);$('tqt').onclick=tEnd;$('tnx').onclick=()=>tShow(i+1);$('tnx').focus({preventScroll:true});
   if($('tsk'))$('tsk').onclick=()=>{const j=TR.s.findIndex(x=>x.c>c);j<0?tEnd():tShow(j)};
   b.style.top=b.style.bottom='auto';const bh=b.offsetHeight,m=14,hit=y=>holes.some(h=>y<h.y+h.h+8&&y+bh>h.y-8);
   let y;if(st.mid||!holes.length)y=(H-bh)/2;else{const h0=holes[Math.min(st.anc||0,holes.length-1)],below=h0.y+h0.h+16,above=h0.y-bh-16,bot=H-bh-m,top=m;
     const cand=(h0.y+h0.h/2<H/2)?[below,above,bot,top]:[above,below,top,bot];y=cand.find(v=>v>=m&&v+bh<=H-m&&!hit(v));if(y==null){const ov=v=>holes.reduce((a,h)=>a+Math.max(0,Math.min(v+bh,h.y+h.h)-Math.max(v,h.y)),0);y=cand.filter(v=>v>=m&&v+bh<=H-m).sort((a,b)=>ov(a)-ov(b))[0];if(y==null)y=bot}}
   b.style.top=Math.round(y)+'px'}
 function tourAuto(){if(tSeen()||TR)return;let n=0;const iv=setInterval(()=>{n++;if(TR||tSeen()||n>60){clearInterval(iv);return}const g=$('lgn');if(g&&getComputedStyle(g).display!='none')return;if($('ov').classList.contains('on')||$('ov2').classList.contains('on'))return;clearInterval(iv);tourStart()},700)}
-addEventListener('keydown',e=>{if(!TR)return;if(e.key=='Escape'){e.preventDefault();tEnd()}else if(e.key=='Enter'||e.key=='ArrowRight'){e.preventDefault();tShow(TR.i+1)}},true);
+addEventListener('keydown',e=>{if(!TR)return;if(e.key=='Escape'){e.preventDefault();tEnd()}else if(e.key=='ArrowRight'||(e.key=='Enter'&&!(e.target.closest&&e.target.closest('#tbub button')))){e.preventDefault();tShow(TR.i+1)}},true);
 let tRz=0;addEventListener('resize',()=>{if(!TR)return;clearTimeout(tRz);tRz=setTimeout(()=>TR&&tShow(TR.i),250)});
 init();
 </script><script>/* Code ami en direct : ajouté à l'appli au moment de la fabrication (versions GitHub). */

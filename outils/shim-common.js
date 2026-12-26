@@ -39,8 +39,31 @@
     const seen=()=>{try{(S.games||[]).forEach(g=>{if(typeof g.img=='string'&&g.img.startsWith('data:')){const h=hash(g.img);mem[h]=g.img;known.add(h)}})}catch(e){}};
     const hydrate=async d=>{if(!d||!Array.isArray(d.games))return d;seen();await Promise.all(d.games.map(async g=>{if(typeof g.img=='string'&&g.img.startsWith('cov:')){const h=g.img.slice(4);known.add(h);g.img=await getCov(h)}}));return d};
     const dehydrate=async d=>{const ps=[];(d.games||[]).forEach(g=>{if(typeof g.img=='string'&&g.img.startsWith('data:')){const h=hash(g.img);mem[h]=g.img;if(!known.has(h)){known.add(h);ps.push(fs.doc(covPath+'/'+h).set({d:g.img}).catch(e=>{known.delete(h);throw e}))}g.img='cov:'+h}});await Promise.all(ps);return d};
+    /* Fusion jeu par jeu : un enregistrement ne remplace plus l'armoire d'un autre appareil. */
+    const isObj=v=>v&&typeof v=='object'&&!Array.isArray(v);
+    const uniqBy=(a,b,k)=>{const m=new Map();[...a,...b].forEach(x=>{const key=k(x);if(!m.has(key))m.set(key,x)});return[...m.values()]};
+    const mergeGame=(o,r)=>{const out={...r,...o};Object.keys(out).forEach(k=>{if(isObj(o[k])&&isObj(r[k]))out[k]={...r[k],...o[k]}});out.plays=uniqBy(o.plays||[],r.plays||[],p=>p&&p.i?'i'+p.i:JSON.stringify(p));if(o.ext||r.ext)out.ext=uniqBy(o.ext||[],r.ext||[],e=>e&&(e.id||e.name));return out};
+    const mergeState=(o,r)=>{const out={...r,...o};for(const k of Object.keys(r)){if(!(k in o))continue;const a=o[k],b=r[k];
+      if(k=='games'){const m=new Map((b||[]).map(g=>[g.id,g])),ids=new Set((a||[]).map(g=>g.id));out.games=(a||[]).map(g=>m.has(g.id)?mergeGame(g,m.get(g.id)):g);(b||[]).forEach(g=>{if(!ids.has(g.id))out.games.push(g)})}
+      else if(Array.isArray(a)&&Array.isArray(b))out[k]=uniqBy(a,b,x=>isObj(x)&&x.id!=null?'i'+x.id:JSON.stringify(x));
+      else if(isObj(a)&&isObj(b))out[k]={...b,...a}}
+      delete out.rv;return out};
+    window.__mergeState=mergeState;
+    let lastRv=null,myRv=-1;
     return{doc:p=>{const r=fs.doc(statePath);return{
-      set:async o=>{await dehydrate(o);await r.set(o)},
-      onSnapshot:(cb,err)=>r.onSnapshot(async s=>{if(!s.exists){cb({exists:false,data:()=>null});return}const d=await hydrate(JSON.parse(JSON.stringify(s.data())));cb({exists:true,data:()=>d})},err||(()=>{}))}}}};
+      seen:rv=>{lastRv=rv||0},
+      set:async o=>{await dehydrate(o);let merged=null;
+        await fs.runTransaction(async tx=>{const s=await tx.get(r),rd=s.exists?s.data():null;merged=null;let out;
+          if(rd){const rr=rd.rv||0;if(lastRv===null||rr!==lastRv){out=mergeState(o,rd);merged=out}else out=o;out={...out,rv:rr+1}}else out={...o,rv:1};
+          tx.set(r,out);myRv=out.rv});
+        lastRv=myRv;if(merged){const m=await hydrate(JSON.parse(JSON.stringify(merged)));return{merged:m}}},
+      onSnapshot:(cb,err)=>r.onSnapshot(async s=>{if(!s.exists){cb({exists:false,data:()=>null});return}const d=await hydrate(JSON.parse(JSON.stringify(s.data())));if(d.rv&&d.rv===myRv)return;cb({exists:true,data:()=>d})},err||(()=>{}))}}}};
 
   const normInv=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+
+/* Bibliothécaire : indisponible hors claude.ai, on grise ses boutons jusqu'à la V4.0. */
+(function(){const IDS=['bulk','xl','tsg','lbg','srq','lib','chq','ai'];let T=0;
+ const grey=()=>{T=0;IDS.forEach(id=>{const b=document.getElementById(id);if(!b||b.dataset.gr)return;b.dataset.gr='1';b.disabled=true;b.style.opacity='.45';b.title='Le bibliothécaire revient bientôt (V4.0).';const sm=document.createElement('small');sm.textContent=' · bientôt';sm.style.cssText='font-weight:400;opacity:.85';b.appendChild(sm)})};
+ const go=()=>{if(!T)T=requestAnimationFrame(grey)};
+ const start=()=>{try{new MutationObserver(go).observe(document.body,{childList:true,subtree:true});go()}catch(e){}};
+ if(document.body)start();else addEventListener('DOMContentLoaded',start)})();
