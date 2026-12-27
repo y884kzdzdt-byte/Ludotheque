@@ -8,8 +8,8 @@ let p=await cas("localStorage.ludoTour='1'");eq('utilisateur existant (visite fa
 eq('… et version mémorisée',await p.evaluate(()=>localStorage.ludoVer)==await p.evaluate(()=>APPV));
 await p.click('#nvx');await p.waitForTimeout(300);eq('… fermée par le bouton',!(await open(p)));
 p=await cas("localStorage.ludoTour='1';localStorage.ludoVer='2.7.11'");eq('version précédente : fenêtre affichée',await open(p));
-p=await cas("localStorage.ludoTour='1';localStorage.ludoVer='2.8.2'");eq('déjà vue : pas de fenêtre',!(await open(p)));
+p=await cas("localStorage.ludoTour='1';localStorage.ludoVer='2.8.3'");eq('déjà vue : pas de fenêtre',!(await open(p)));
 p=await cas("");eq('nouvel utilisateur : pas de fenêtre (visite guidée à la place)',!(await open(p)));
 eq('… version marquée en silence',(await p.evaluate(()=>localStorage.ludoVer))==(await p.evaluate(()=>APPV)));
-p=await cas("localStorage.ludoTour='1';localStorage.ludoVer='2.8.2'");await p.evaluate(()=>woodSheet());await p.waitForTimeout(300);await p.evaluate(()=>document.querySelector('[data-st=dn]').click());await p.click('#dnw');await p.waitForTimeout(300);eq('bouton « Revoir les nouveautés »',await open(p));
+p=await cas("localStorage.ludoTour='1';localStorage.ludoVer='2.8.3'");await p.evaluate(()=>woodSheet());await p.waitForTimeout(300);await p.evaluate(()=>document.querySelector('[data-st=dn]').click());await p.click('#dnw');await p.waitForTimeout(300);eq('bouton « Revoir les nouveautés »',await open(p));
 await b.close();process.exit(bad?1:0)})();
