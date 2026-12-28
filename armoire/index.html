@@ -532,7 +532,7 @@ const TABS=[['own','Nos jeux'],['sale','À vendre'],['wish','Souhaits'],['friend
 const TABD=[['own','Mon armoire','JEU'],['stats','Stats','EN CHIFFRES'],['trade','Achat / Vente','JEU'],['friend','Chez des amis','JEU'],['ext','Extensions disponibles','À TROUVER']];
 let FCNT=null,TI=0,FP=0,FAG=0,FD=0,FW=false,FL=false,showFT=null,FI=0,S={games:[],players:[]},tab='own',asc=true,db=null,ref=null,ready=false,FT=[],PG=0,PK='',AS=null,TQ={pl:[],n:2,t:999,tg:[],m:'rand',o:0,L:[],out:0};
 const $=id=>document.getElementById(id);
-const APPV='2.8.3';
+const APPV='2.9';
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const td=()=>ymd(new Date());
 const nrm=t=>String(t==null?'':t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -565,7 +565,7 @@ let SQ=Promise.resolve(),SQP=false;
 const LD=v=>{try{if(v===undefined)return localStorage.getItem('ludoDirty')=='1';if(v)localStorage.setItem('ludoDirty','1');else localStorage.removeItem('ludoDirty')}catch(e){}return false};
 function remoteSave(){if(SQP)return SQ;SQP=true;SQ=SQ.then(async()=>{SQP=false;SAVING++;LASTSAVE=Date.now();LD(1);try{const m=await ref.set(JSON.parse(JSON.stringify(S)));LD(0);if(m&&m.merged)adopt(m.merged)}catch(e){console.error(e)}finally{SAVING--;LASTSAVE=Date.now()}});return SQ}
 try{addEventListener('online',()=>{if(ref&&LD())save()})}catch(e){}
-function adopt(d){const oldG=new Map((S.games||[]).map(x=>[x.id,x]));S={games:d.games||[],players:d.players||[],bg:d.bg||{},rec:d.rec||{},fams:d.fams,soiree:d.soiree,wood:d.wood,homeName:d.homeName,sr:d.sr,spins:d.spins,retro:d.retro,decor:d.decor,room:d.room,ru:d.ru,ruA:d.ruA,dev:d.dev,rc:d.rc,born:d.born,calm:d.calm,fast:d.fast,bgl:d.bgl,bgg:d.bgg,mute:d.mute,thOff:d.thOff,defSort:d.defSort,cat:d.cat,ball:d.ball,hedge:d.hedge,snm:d.snm,tre:d.tre,bal:d.bal,gl:d.gl,bsort:d.bsort,dust:d.dust,eggs:d.eggs,hunt:d.hunt,jackpot:d.jackpot,crit:d.crit,lib:d.lib,sqd:d.sqd,die:d.die,bd:d.bd,pi:d.pi,free:d.free,konami:d.konami,noct:d.noct,cup:d.cup,sante:d.sante,art:d.art,crit20:d.crit20,fail1:d.fail1,plk:d.plk,plkS:d.plkS,xmig:d.xmig,qs:d.qs,sher:d.sher,sett:d.sett,del:d.del,xname:d.xname,share:d.share,rcv:d.rcv};S.games=S.games.map(n=>{const o=oldG.get(n.id);if(!o)return n;Object.keys(o).forEach(k=>{if(!(k in n))delete o[k]});Object.assign(o,n);return o});DP=dsnap();if(seedFams())save();render()}
+function adopt(d){const oldG=new Map((S.games||[]).map(x=>[x.id,x]));S={games:d.games||[],players:d.players||[],bg:d.bg||{},rec:d.rec||{},fams:d.fams,soiree:d.soiree,wood:d.wood,homeName:d.homeName,sr:d.sr,spins:d.spins,retro:d.retro,decor:d.decor,room:d.room,ru:d.ru,ruA:d.ruA,dev:d.dev,rc:d.rc,born:d.born,calm:d.calm,fast:d.fast,bgl:d.bgl,bgg:d.bgg,bgw:d.bgw,mute:d.mute,thOff:d.thOff,defSort:d.defSort,cat:d.cat,ball:d.ball,hedge:d.hedge,snm:d.snm,tre:d.tre,bal:d.bal,gl:d.gl,bsort:d.bsort,dust:d.dust,eggs:d.eggs,hunt:d.hunt,jackpot:d.jackpot,crit:d.crit,lib:d.lib,sqd:d.sqd,die:d.die,bd:d.bd,pi:d.pi,free:d.free,konami:d.konami,noct:d.noct,cup:d.cup,sante:d.sante,art:d.art,crit20:d.crit20,fail1:d.fail1,plk:d.plk,plkS:d.plkS,xmig:d.xmig,qs:d.qs,sher:d.sher,sett:d.sett,del:d.del,xname:d.xname,share:d.share,rcv:d.rcv};S.games=S.games.map(n=>{const o=oldG.get(n.id);if(!o)return n;Object.keys(o).forEach(k=>{if(!(k in n))delete o[k]});Object.assign(o,n);return o});DP=dsnap();if(seedFams())save();render()}
 
 function applyDefSort(){const d=S.defSort;if(d&&d.k){$('so').value=d.k;asc=d.d!==false;$('dir').textContent=asc?'↑':'↓'}}
 async function init(){
@@ -1004,9 +1004,25 @@ function recordsBox(){
   return `<div class="box"><h3>🏛️ Mur des records</h3>${R.length?R.map(r=>`<div class="rec"><span class="ri">${r.i}</span><div style="min-width:0"><div class="rk">${r.t}</div><div class="rv">${r.v}</div><div class="m">${r.s}</div></div></div>`).join(''):'<span class="m">Les records apparaîtront dès les premières parties.</span>'}${noDur?'<div class="m" style="margin-top:8px">💡 Indique la durée réelle en enregistrant une partie pour battre le record de la plus longue.</div>':''}</div>`;
 }
 const TOAST_REC=['tab','long','streak','day','gap','run'];
+/* Médailles qui se rattachent à un joueur : on retient qui l'a gagnée (S.bgw[id]=[prénoms]) au moment de l'obtention. */
+const WHOB=['win','streak','inv','streak8','king','king10','king20','dsst','dernier','flamme','eclair','jumeaux','nul'];
+function whoBadge(id,t){
+  const P=[];S.games.forEach(g=>g.plays.forEach(p=>P.push({...p,g})));P.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);const out=new Set();
+  const names=[...new Set([...S.players,...P.flatMap(p=>WN(p))])];
+  const seq=(n,f)=>{const q=[];P.forEach(p=>{if((p.p||[]).includes(n)||WN(p).includes(n)){q.push(WN(p).includes(n)?1:0);if(f(q))out.add(n)}})};
+  if(id=='win'){const f=P.find(p=>WN(p).length);if(f)WN(f).forEach(n=>out.add(n))}
+  else if(id=='streak'||id=='inv'||id=='streak8')names.forEach(n=>{let c=0;P.forEach(p=>{if((p.p||[]).includes(n)||WN(p).includes(n)){c=WN(p).includes(n)?c+1:0;if(c>=t)out.add(n)}})});
+  else if(id=='king'||id=='king10'||id=='king20')S.games.forEach(g=>{const w={};g.plays.forEach(p=>WN(p).forEach(x=>{w[x]=(w[x]||0)+1}));Object.entries(w).forEach(([n,c])=>{if(c>=t)out.add(n)})});
+  else if(id=='dsst')names.forEach(n=>seq(n,q=>{const L=q.length;return L>=3&&q[L-3]&&q[L-2]&&!q[L-1]}));
+  else if(id=='dernier')names.forEach(n=>seq(n,q=>{const L=q.length;return L>=4&&q[L-1]&&!q[L-2]&&!q[L-3]&&!q[L-4]}));
+  else if(id=='flamme'){const pend={};P.forEach(p=>{const ps=p.p||[];ps.forEach(x=>ps.forEach(y=>{if(x==y)return;const k=x+'>'+y;if(WN(p).includes(y))pend[k]=1;else if(WN(p).includes(x)){if(pend[k])out.add(x);pend[k]=0}}))})}
+  else if(id=='eclair')P.forEach(p=>{if(p.w&&p.m>0&&p.m<10)WN(p).forEach(n=>out.add(n))});
+  else if(id=='jumeaux')for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i];if(a.d&&a.d==b.d&&a.w&&a.w==b.w&&a.g.id!=b.g.id)WN(a).forEach(n=>out.add(n))}
+  else if(id=='nul'){const c={};P.forEach(p=>{if(!p.w||!p.d)return;const k=p.d+'|'+p.g.id;(c[k]=c[k]||{});WN(p).forEach(x=>{c[k][x]=(c[k][x]||0)+1})});Object.values(c).forEach(o=>{const L=Object.entries(o).filter(([,v])=>v>=3);if(L.length>=2)L.forEach(([n])=>out.add(n))})}
+  return[...out]}
 function badgeCheck(){
   try{const m0=[];roomChk(m0);const m=metrics(),bg=S.bg||(S.bg={}),rc=S.rec||(S.rec={}),nw=[],nr=[];
-    BADGES.forEach(b=>{if(!bg[b[0]]){const[v,t]=b[4](m);if(v>=t){bg[b[0]]=td();nw.push(b);S.bgl=[...(S.bgl||[]).filter(x=>x!=b[0]),b[0]].slice(-60)}}});
+    BADGES.forEach(b=>{if(!bg[b[0]]){const[v,t]=b[4](m);if(v>=t){bg[b[0]]=td();nw.push(b);if(WHOB.includes(b[0])){let w=[];try{w=whoBadge(b[0],t)}catch(e){}if(w.length)(S.bgw||(S.bgw={}))[b[0]]=w}S.bgl=[...(S.bgl||[]).filter(x=>x!=b[0]),b[0]].slice(-60)}}});
     if(nw.length)S.bgg={ids:nw.map(b=>b[0])};
     records().forEach(r=>{if(rc[r.k]!=null&&r.n>rc[r.k]&&TOAST_REC.includes(r.k))nr.push(r);if(rc[r.k]==null||r.n>rc[r.k])rc[r.k]=r.n});
     const msg=[...m0];
@@ -1032,6 +1048,7 @@ function medals(m){
   return out;
 }
 const unitOf=b=>b[7]||'';
+const whoTxt=id=>{const w=(S.bgw||{})[id];return w&&w.length?' · par '+w.map(esc).join(' et '):''};
 function badgeBox(){
   const M=medals(metrics()),n=M.filter(o=>o.cur>=0).length;
   const nxt=M.filter(o=>!o.secret&&o.next&&o.next.v>0).map(o=>({o,r:o.next.v/o.next.t})).sort((a,b)=>b.r-a.r).slice(0,3);
@@ -1047,7 +1064,7 @@ function badgeBox(){
   return `<div class="box"><h3>🏅 Badges · ${n}/${M.length}</h3><div style="margin:-4px 0 8px">${sortSel}</div>${nxt.length?`<div class="m" style="margin-bottom:6px">Prochaines médailles</div><div class="nxts">${nxt.map(({o})=>{const x=o.next,b=x.b;return `<button class="nxt" data-nb="${o.key}"><span class="bgi t-${b[6]||'e'}">${b[1]}</span><span class="nt"><b>${esc(b[2])}</b><span class="m">${Math.min(Math.floor(x.v),x.t)}/${x.t}${unitOf(b)}</span><i class="pb"><u style="width:${Math.min(100,Math.round(x.v/x.t*100))}%"></u></i></span></button>`}).join('')}</div>`:''}${(()=>{let best=null;M.forEach(o=>{if(o.secret)return;o.tiers.forEach(t=>{const d=bgd[t.b[0]]||'';if(!d)return;const id=t.b[0],q=[d,(S.bgl||[]).indexOf(id),BADGES.findIndex(x=>x[0]==id)];if(!best||q[0]>best.q[0]||(q[0]==best.q[0]&&(q[1]>best.q[1]||(q[1]==best.q[1]&&q[2]>best.q[2]))))best={o,b:t.b,d,q}})});if(!best)return'';const dt=new Date(best.d+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long'});
   let grp=[];const gi=(S.bgg&&S.bgg.ids)||[];if(gi.includes(best.b[0])){M.forEach(o=>{if(o.secret)return;o.tiers.forEach(t=>{if(gi.includes(t.b[0])&&bgd[t.b[0]]==best.d)grp.push({o,b:t.b})})})}
   if(!grp.length)grp=[{o:best.o,b:best.b}];
-  return `<div class="m" style="margin:10px 0 6px">${grp.length>1?'Dernières médailles obtenues':'Dernière médaille obtenue'}</div><div class="nxts lastb">${grp.map(x=>`<button class="nxt" data-nb="${x.o.key}"><span class="bgi t-${x.b[6]||'e'}">${x.b[1]}</span><span class="nt"><b>${esc(x.b[2])}</b><span class="m">obtenue le ${dt}</span></span></button>`).join('')}</div>`})()}<div class="bgg">${cells}</div><div class="m" style="margin-top:10px;text-align:center">Touche une médaille pour voir comment l’obtenir.</div></div>`;
+  return `<div class="m" style="margin:10px 0 6px">${grp.length>1?'Dernières médailles obtenues':'Dernière médaille obtenue'}</div><div class="nxts lastb">${grp.map(x=>`<button class="nxt" data-nb="${x.o.key}"><span class="bgi t-${x.b[6]||'e'}">${x.b[1]}</span><span class="nt"><b>${esc(x.b[2])}</b><span class="m">obtenue le ${dt}${whoTxt(x.b[0])}</span></span></button>`).join('')}</div>`})()}<div class="bgg">${cells}</div><div class="m" style="margin-top:10px;text-align:center">Touche une médaille pour voir comment l’obtenir.</div></div>`;
 }
 function retroBox(){
   const ys=[...new Set(S.games.flatMap(g=>g.plays.map(p=>(p.d||'').slice(0,4))).filter(Boolean))].sort().reverse();
@@ -1062,8 +1079,8 @@ function bindStats(){
     const kids=[...g.querySelectorAll('.bgc')],i=kids.indexOf(b),end=kids[Math.min(kids.length-1,i-i%4+3)],bg=S.bg||{};
     const sh=o.show,B=sh.b,tn=TIERN[B[6]];let txt;
     if(o.secret)txt='<b>❓ Badge secret</b><br>À toi de le découvrir !';
-    else if(o.fam)txt=`<b>${B[1]} ${esc(B[2])}</b>${tn&&o.cur>=0?' · <span style="color:var(--ac)">'+tn+'</span>':''}<br>${o.tiers.map(x=>`${x.ok?'✓':'○'} ${TIERN[x.b[6]]||''} : ${esc(x.b[3])}`).join('<br>')}<br><span class="m">${o.next?'Prochain palier : '+Math.min(Math.floor(o.next.v),o.next.t)+'/'+o.next.t+unitOf(o.next.b):'Tous les paliers sont atteints ✓'}</span>`;
-    else txt=`<b>${B[1]} ${esc(B[2])}</b><br>${esc(B[3])}<br>${LET[B[0]]&&(bg[B[0]]||sh.ok)?'🔤 Fragment n°'+LET[B[0]][0]+' : <b style="color:var(--ac);font-size:16px">'+LET[B[0]][1]+'</b><br>':''}<span class="m">${bg[B[0]]?'Débloqué le '+fd(bg[B[0]]):sh.ok?'Débloqué ✓':'Progression : '+Math.min(Math.floor(sh.v),sh.t)+'/'+sh.t+unitOf(B)}</span>`;
+    else if(o.fam)txt=`<b>${B[1]} ${esc(B[2])}</b>${tn&&o.cur>=0?' · <span style="color:var(--ac)">'+tn+'</span>':''}<br>${o.tiers.map(x=>`${x.ok?'✓':'○'} ${TIERN[x.b[6]]||''} : ${esc(x.b[3])}${x.ok?whoTxt(x.b[0]).replace(' · par ',' — par '):''}`).join('<br>')}<br><span class="m">${o.next?'Prochain palier : '+Math.min(Math.floor(o.next.v),o.next.t)+'/'+o.next.t+unitOf(o.next.b):'Tous les paliers sont atteints ✓'}</span>`;
+    else txt=`<b>${B[1]} ${esc(B[2])}</b><br>${esc(B[3])}<br>${LET[B[0]]&&(bg[B[0]]||sh.ok)?'🔤 Fragment n°'+LET[B[0]][0]+' : <b style="color:var(--ac);font-size:16px">'+LET[B[0]][1]+'</b><br>':''}<span class="m">${bg[B[0]]?'Débloqué le '+fd(bg[B[0]])+whoTxt(B[0]).replace(' · par ',' par '):sh.ok?'Débloqué ✓':'Progression : '+Math.min(Math.floor(sh.v),sh.t)+'/'+sh.t+unitOf(B)}</span>`;
     end.insertAdjacentHTML('afterend',`<div class="bgd" data-for="${o.key}">${txt}</div>`)});
   st.querySelectorAll('[data-nb]').forEach(b=>b.onclick=()=>{const t=st.querySelector('[data-b="'+b.dataset.nb+'"]');if(t){t.scrollIntoView({block:'center',behavior:'smooth'});t.click()}});
   st.querySelectorAll('[data-ry]').forEach(b=>b.onclick=()=>retroOpen(b.dataset.ry));
@@ -3242,7 +3259,7 @@ async function tShow(i){
     const cand=(h0.y+h0.h/2<H/2)?[below,above,bot,top]:[above,below,top,bot];y=cand.find(v=>v>=m&&v+bh<=H-m&&!hit(v));if(y==null){const ov=v=>holes.reduce((a,h)=>a+Math.max(0,Math.min(v+bh,h.y+h.h)-Math.max(v,h.y)),0);y=cand.filter(v=>v>=m&&v+bh<=H-m).sort((a,b)=>ov(a)-ov(b))[0];if(y==null)y=bot}}
   b.style.top=Math.round(y)+'px'}
 /* Nouveautés : à chaque mise à jour, une fenêtre résume ce qui change (une fois par version). */
-const NEWS=[{v:'2.8.3',t:'Version 2.8.3',l:['🥇 Les <b>dernières médailles obtenues</b> ressortent sur un fond doré, pour ne plus les confondre avec les prochaines.','▸ Dans l’onglet Stats, chaque encadré se <b>replie et se déplie</b> avec la flèche, comme dans les réglages. Ton choix est gardé sur cet appareil.']},{v:'2.8.2',t:'Version 2.8.2',l:['🏅 Quand tu gagnes <b>plusieurs médailles en même temps</b>, elles apparaissent toutes dans « Dernières médailles obtenues » (onglet Stats).']},{v:'2.8',t:'Version 2.8',l:['🗑️ <b>Suppressions fiables</b> : un jeu, une partie, une extension ou un joueur supprimé sur un appareil ne revient plus quand un autre appareil se synchronise.','🪵 <b>« Qui commence ? »</b> : la pièce, le dé et la roue tournent maintenant sur une planche de bois, dans un cadre, de la couleur du bois de ton armoire.','✨ Cette fenêtre <b>Nouveautés</b> s’affiche au premier lancement après une mise à jour. Tu peux la revoir dans Réglages → Données.']}];
+const NEWS=[{v:'2.9',t:'Version 2.9',l:['🏅 Les médailles qui récompensent <b>un joueur</b> (séries de victoires, roi de la table, partie éclair…) indiquent maintenant <b>qui</b> les a gagnées, à partir des prochaines médailles.']},{v:'2.8.3',t:'Version 2.8.3',l:['🥇 Les <b>dernières médailles obtenues</b> ressortent sur un fond doré, pour ne plus les confondre avec les prochaines.','▸ Dans l’onglet Stats, chaque encadré se <b>replie et se déplie</b> avec la flèche, comme dans les réglages. Ton choix est gardé sur cet appareil.']},{v:'2.8.2',t:'Version 2.8.2',l:['🏅 Quand tu gagnes <b>plusieurs médailles en même temps</b>, elles apparaissent toutes dans « Dernières médailles obtenues » (onglet Stats).']},{v:'2.8',t:'Version 2.8',l:['🗑️ <b>Suppressions fiables</b> : un jeu, une partie, une extension ou un joueur supprimé sur un appareil ne revient plus quand un autre appareil se synchronise.','🪵 <b>« Qui commence ? »</b> : la pièce, le dé et la roue tournent maintenant sur une planche de bois, dans un cadre, de la couleur du bois de ton armoire.','✨ Cette fenêtre <b>Nouveautés</b> s’affiche au premier lancement après une mise à jour. Tu peux la revoir dans Réglages → Données.']}];
 const vArr=v=>String(v||'0').split('.').map(x=>parseInt(x)||0),vCmp=(a,b)=>{a=vArr(a);b=vArr(b);for(let i=0;i<Math.max(a.length,b.length);i++){const d=(a[i]||0)-(b[i]||0);if(d)return d>0?1:-1}return 0};
 function newsShow(all){const L=all?NEWS:NEWS.filter(n=>vCmp(n.v,newsLast())>0);if(!L.length)return false;
   open('<h3 style="margin:0 0 6px">✨ Nouveautés</h3>'+L.map(n=>'<div style="margin:10px 0 4px;font-weight:700">'+esc(n.t)+'</div><ul style="margin:0;padding-left:20px;line-height:1.45;font-size:14px">'+n.l.map(x=>'<li style="margin:6px 0">'+x+'</li>').join('')+'</ul>').join('')+'<button class="btn s" id="nvx" style="width:100%;margin-top:14px">Fermer</button>');
